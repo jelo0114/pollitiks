@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pollitiks · Respondents Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #eef5f2;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: #0a2f28;
+            color: white;
+            height: 100vh;
+            position: relative;
+            flex-shrink: 0;
+            padding: 2rem 1.2rem;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Logo Container at Top of Sidebar */
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f5b042;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9E79F, #F7DC6F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #cbe9e2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #1f4e42;
+        }
+
+        .logout-btn {
+            background: #d9534f;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* STATS CARDS - Updated with 6 cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.2rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1f6e5c;
+        }
+
+        .stat-card p {
+            font-size: 0.75rem;
+            color: #6c8b82;
+            margin-top: 5px;
+        }
+
+        .filter-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #1f4e42;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            align-items: flex-end;
+        }
+
+        .filter-input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .filter-input label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #6c8b82;
+            margin-bottom: 5px;
+        }
+
+        .filter-input input, .filter-input select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 1rem;
+            border: 1px solid #cbdcd6;
+            font-size: 0.9rem;
+        }
+
+        .btn-filter {
+            background: #1f6e5c;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-reset {
+            background: #6c757d;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0ece7;
+        }
+
+        th {
+            background: #eef5f2;
+            font-weight: 600;
+            color: #1f4e42;
+            cursor: pointer;
+        }
+
+        th:hover {
+            background: #e0ece7;
+        }
+
+        .badge {
+            background: #1f6e5c;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-block;
+        }
+
+        .badge-light {
+            background: #e9ecef;
+            color: #2c5a4d;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-block;
+        }
+
+        .poll-badge {
+            background: #f5b042;
+            color: #1f4e42;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .btn-sm {
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            background: white;
+            border: 1px solid #cbdcd6;
+            color: #1f4e42;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .page-btn.active {
+            background: #1f6e5c;
+            color: white;
+            border-color: #1f6e5c;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 2rem;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 80px; padding: 1rem 0.5rem; }
+            .sidebar span { display: none; }
+            .nav-item { justify-content: center; }
+            .sidebar-logo img { width: 60px; height: 60px; }
+            .sidebar h2 { font-size: 1.2rem; }
+            .filter-group { flex-direction: column; }
+            .filter-input { width: 100%; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <!-- Logo at Top of Sidebar -->
+    <div class="sidebar-logo">
+        <img src="image/logo.jfif" alt="Barangay Banca-Banca Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=Logo';">
+    </div>
+    <h2><i class="fas fa-poll"></i><span> Pollitiks</span></h2>
+    <a href="admin_dashboard.html" class="nav-item"><i class="fas fa-home"></i><span> Dashboard</span></a>
+    <a href="detailed_results.html" class="nav-item"><i class="fas fa-chart-pie"></i><span> Detailed Results</span></a>
+    <a href="heatmap.html" class="nav-item"><i class="fas fa-map-marked-alt"></i><span> Heatmap</span></a>
+    <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span> Notifications</span></a>
+    <a href="respondents.html" class="nav-item active"><i class="fas fa-users"></i><span> Respondents</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span> Settings</span></a>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h1><i class="fas fa-users"></i> Respondents Management</h1>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <div class="filter-card">
+        <div class="filter-title"><i class="fas fa-filter"></i> Filter Respondents</div>
+        <div class="filter-group">
+            <div class="filter-input">
+                <label><i class="fas fa-map-pin"></i> Purok</label>
+                <select id="filterPurok">
+                    <option value="all">All Puroks</option>
+                    <option value="Purok 1">Purok 1 - Riverside</option>
+                    <option value="Purok 2">Purok 2 - Central</option>
+                    <option value="Purok 3">Purok 3 - Silangan</option>
+                    <option value="Purok 4">Purok 4 - Kanluran</option>
+                </select>
+            </div>
+            <div class="filter-input">
+                <label><i class="fas fa-search"></i> Search by Name</label>
+                <input type="text" id="filterName" placeholder="Enter name...">
+            </div>
+            <div class="filter-input">
+                <label><i class="fas fa-chart-line"></i> Polls Participated</label>
+                <select id="filterPollCount">
+                    <option value="all">Any</option>
+                    <option value="0">0 polls</option>
+                    <option value="1">1+ polls</option>
+                    <option value="2">2+ polls</option>
+                    <option value="3">3+ polls</option>
+                </select>
+            </div>
+            <button type="button" class="btn-filter" id="applyFilterBtn"><i class="fas fa-search"></i> Apply Filters</button>
+            <button type="button" class="btn-filter btn-reset" id="resetFilterBtn"><i class="fas fa-undo"></i> Reset</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3><i class="fas fa-list"></i> Registered Respondents</h3>
+            <button type="button" id="exportCsvBtn" class="btn-sm" style="background:#1f6e5c; color:white;"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table id="respondentsTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('fullname')">Name <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('email')">Email <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('purok')">Purok <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('age')">Age <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('voterId')">Voter ID <i class="fas fa-sort"></i></th>
+                        <th onclick="sortTable('dateRegistered')">Date Registered <i class="fas fa-sort"></i></th>
+                        <th>Polls Participated</th>
+                        <th>Polls Answered</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="respondentsTableBody"></tbody>
+            </table>
+        </div>
+        <div id="pagination" class="pagination"></div>
+    </div>
+
+    <div id="pollsModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalRespondentName">Polls Participated</h3>
+            <div id="modalPollsList"></div>
+            <button onclick="closeModal()" style="margin-top: 1rem; width: 100%;">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let users = JSON.parse(localStorage.getItem('pollitiks_users')) || [];
+    let polls = JSON.parse(localStorage.getItem('pollitiks_polls')) || [];
+    let filteredRespondents = [];
+    let currentSort = { column: 'dateRegistered', direction: 'desc' };
+    let currentPage = 1;
+    const rowsPerPage = 10;
+
+    if (users.length === 0) {
+        users = [
+            { id: 1, voterId: "ADMIN001", fullname: "Barangay Administrator", email: "admin@pollitiks.ph", age: 35, purok: "Purok 2", password: "admin123", role: "admin", dateRegistered: "2026-01-15" },
+            { id: 2, voterId: "RES-9876", fullname: "Maria Santos", email: "maria@banca.ph", age: 42, purok: "Purok 1", password: "pass123", role: "respondent", dateRegistered: "2026-02-10" },
+            { id: 3, voterId: "RES-1234", fullname: "Juan Dela Cruz", email: "juan@banca.ph", age: 28, purok: "Purok 3", password: "pass456", role: "respondent", dateRegistered: "2026-02-15" },
+            { id: 4, voterId: "RES-5678", fullname: "Elena Reyes", email: "elena@banca.ph", age: 35, purok: "Purok 2", password: "pass789", role: "respondent", dateRegistered: "2026-03-01" },
+            { id: 5, voterId: "RES-9012", fullname: "Ramon Cruz", email: "ramon@banca.ph", age: 52, purok: "Purok 4", password: "pass012", role: "respondent", dateRegistered: "2026-03-05" }
+        ];
+        localStorage.setItem('pollitiks_users', JSON.stringify(users));
+    }
+
+    function getRespondents() {
+        return users.filter(u => u.role === 'respondent');
+    }
+
+    function getTotalVotesCast() {
+        return polls.reduce((total, poll) => total + (poll.responses?.length || 0), 0);
+    }
+
+    function getPollsAnswered(respondentId) {
+        const answered = [];
+        polls.forEach(poll => {
+            if (poll.responses) {
+                const response = poll.responses.find(r => r.respondentId === respondentId);
+                if (response) {
+                    answered.push({
+                        pollTitle: poll.title,
+                        choice: response.choice,
+                        date: response.votedAt || poll.createdAt,
+                        comment: response.comment
+                    });
+                }
+            }
+        });
+        return answered;
+    }
+
+    function updateStats() {
+        const respondents = getRespondents();
+        const total = respondents.length;
+        const purokCounts = { "Purok 1": 0, "Purok 2": 0, "Purok 3": 0, "Purok 4": 0 };
+        let totalPollsAnswered = 0;
+        
+        respondents.forEach(r => {
+            purokCounts[r.purok]++;
+            totalPollsAnswered += getPollsAnswered(r.id).length;
+        });
+        
+        const totalVotesCast = getTotalVotesCast();
+        
+        document.getElementById("statsGrid").innerHTML = `
+            <div class="stat-card"><h3>${total}</h3><p>Total Respondents</p></div>
+            <div class="stat-card"><h3>${purokCounts["Purok 1"]}</h3><p>Purok 1</p></div>
+            <div class="stat-card"><h3>${purokCounts["Purok 2"]}</h3><p>Purok 2</p></div>
+            <div class="stat-card"><h3>${purokCounts["Purok 3"]}</h3><p>Purok 3</p></div>
+            <div class="stat-card"><h3>${purokCounts["Purok 4"]}</h3><p>Purok 4</p></div>
+            <div class="stat-card"><h3>${totalVotesCast}</h3><p>Total Votes Cast</p></div>
+            <div class="stat-card"><h3>${totalPollsAnswered}</h3><p>Total Polls Answered</p></div>
+        `;
+    }
+
+    function applyFilters() {
+        const purokFilter = document.getElementById("filterPurok").value;
+        const nameFilter = document.getElementById("filterName").value.toLowerCase();
+        const pollCountFilter = document.getElementById("filterPollCount").value;
+        
+        let respondents = getRespondents();
+        
+        respondents = respondents.filter(r => {
+            if (purokFilter !== "all" && r.purok !== purokFilter) return false;
+            if (nameFilter && !r.fullname.toLowerCase().includes(nameFilter)) return false;
+            const answeredCount = getPollsAnswered(r.id).length;
+            if (pollCountFilter !== "all") {
+                const minCount = parseInt(pollCountFilter);
+                if (answeredCount < minCount) return false;
+            }
+            return true;
+        });
+        
+        filteredRespondents = respondents;
+        currentPage = 1;
+        renderTable();
+    }
+
+    window.sortTable = function(column) {
+        if (currentSort.column === column) {
+            currentSort.direction = currentSort.direction === 'asc' ? 'desc' : 'asc';
+        } else {
+            currentSort.column = column;
+            currentSort.direction = 'asc';
+        }
+        
+        filteredRespondents.sort((a, b) => {
+            let valA, valB;
+            if (column === 'fullname') { valA = a.fullname; valB = b.fullname; }
+            else if (column === 'email') { valA = a.email; valB = b.email; }
+            else if (column === 'purok') { valA = a.purok; valB = b.purok; }
+            else if (column === 'age') { valA = a.age; valB = b.age; }
+            else if (column === 'voterId') { valA = a.voterId; valB = b.voterId; }
+            else if (column === 'dateRegistered') { valA = a.dateRegistered; valB = b.dateRegistered; }
+            else return 0;
+            
+            if (valA < valB) return currentSort.direction === 'asc' ? -1 : 1;
+            if (valA > valB) return currentSort.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+        
+        renderTable();
+    };
+
+    function renderTable() {
+        const tbody = document.getElementById("respondentsTableBody");
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+        const pageData = filteredRespondents.slice(start, end);
+        
+        if (pageData.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:2rem;">No respondents found</td></tr>`;
+            document.getElementById("pagination").innerHTML = "";
+            return;
+        }
+        
+        tbody.innerHTML = pageData.map(r => {
+            const answeredPolls = getPollsAnswered(r.id);
+            const pollCount = answeredPolls.length;
+            const pollBadges = answeredPolls.slice(0, 2).map(p => `<span class="poll-badge">${p.pollTitle.substring(0, 15)}</span>`).join('');
+            const morePolls = pollCount > 2 ? `<span class="poll-badge">+${pollCount-2}</span>` : '';
+            
+            return `
+                <tr>
+                    <td><strong>${r.fullname}</strong></td>
+                    <td>${r.email}</td>
+                    <td><span class="badge-light">${r.purok}</span></td>
+                    <td>${r.age}</td>
+                    <td><code>${r.voterId}</code></td>
+                    <td>${new Date(r.dateRegistered).toLocaleDateString()}</td>
+                    <td>${pollBadges} ${morePolls}</td>
+                    <td><span class="badge">${pollCount}</span></td>
+                    <td>
+                        <button type="button" class="btn-sm" style="background:#1f6e5c; color:white;" onclick="viewPolls(${r.id}, '${r.fullname}')"><i class="fas fa-eye"></i> View</button>
+                        <button type="button" class="btn-sm btn-danger" onclick="deleteRespondent(${r.id})"><i class="fas fa-trash"></i> Delete</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        
+        const totalPages = Math.ceil(filteredRespondents.length / rowsPerPage);
+        if (totalPages > 1) {
+            let paginationHtml = `<button class="page-btn" onclick="changePage(${currentPage-1})" ${currentPage === 1 ? 'disabled' : ''}><i class="fas fa-chevron-left"></i></button>`;
+            for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+                paginationHtml += `<button class="page-btn ${currentPage === i ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+            if (totalPages > 5) paginationHtml += `<span>...</span><button class="page-btn" onclick="changePage(${totalPages})">${totalPages}</button>`;
+            paginationHtml += `<button class="page-btn" onclick="changePage(${currentPage+1})" ${currentPage === totalPages ? 'disabled' : ''}><i class="fas fa-chevron-right"></i></button>`;
+            document.getElementById("pagination").innerHTML = paginationHtml;
+        } else {
+            document.getElementById("pagination").innerHTML = "";
+        }
+    }
+
+    window.changePage = function(page) {
+        const totalPages = Math.ceil(filteredRespondents.length / rowsPerPage);
+        if (page < 1 || page > totalPages) return;
+        currentPage = page;
+        renderTable();
+    };
+
+    window.viewPolls = function(id, name) {
+        const answeredPolls = getPollsAnswered(id);
+        const modal = document.getElementById("pollsModal");
+        const modalName = document.getElementById("modalRespondentName");
+        const modalList = document.getElementById("modalPollsList");
+        
+        modalName.innerHTML = `<i class="fas fa-poll"></i> ${name}'s Participated Polls`;
+        
+        if (answeredPolls.length === 0) {
+            modalList.innerHTML = `<p style="text-align:center; padding:2rem;">No polls answered yet.</p>`;
+        } else {
+            modalList.innerHTML = answeredPolls.map(p => `
+                <div style="padding:12px; border-bottom:1px solid #eee;">
+                    <strong>📋 ${p.pollTitle}</strong><br>
+                    <span class="badge-light">Voted: ${p.choice}</span><br>
+                    <small>Date: ${new Date(p.date).toLocaleDateString()}</small>
+                    ${p.comment ? `<p style="margin-top:5px;"><i class="fas fa-comment"></i> "${p.comment}"</p>` : ''}
+                </div>
+            `).join('');
+        }
+        
+        modal.style.display = "flex";
+    };
+
+    window.closeModal = function() {
+        document.getElementById("pollsModal").style.display = "none";
+    };
+
+    window.deleteRespondent = function(id) {
+        if (confirm("Delete this respondent? This will remove all their votes.")) {
+            users = users.filter(u => u.id !== id);
+            localStorage.setItem('pollitiks_users', JSON.stringify(users));
+            polls.forEach(poll => {
+                if (poll.responses) {
+                    poll.responses = poll.responses.filter(r => r.respondentId !== id);
+                }
+            });
+            localStorage.setItem('pollitiks_polls', JSON.stringify(polls));
+            applyFilters();
+            updateStats();
+        }
+    };
+
+    function exportToCSV() {
+        let csv = "Name,Email,Purok,Age,Voter ID,Date Registered,Polls Answered\n";
+        filteredRespondents.forEach(r => {
+            csv += `"${r.fullname}","${r.email}","${r.purok}",${r.age},"${r.voterId}","${r.dateRegistered}",${getPollsAnswered(r.id).length}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `respondents_${new Date().toISOString().slice(0,10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("applyFilterBtn").onclick = function(e) {
+        e.preventDefault();
+        applyFilters();
+    };
+    
+    document.getElementById("resetFilterBtn").onclick = function(e) {
+        e.preventDefault();
+        document.getElementById("filterPurok").value = "all";
+        document.getElementById("filterName").value = "";
+        document.getElementById("filterPollCount").value = "all";
+        applyFilters();
+    };
+    
+    document.getElementById("exportCsvBtn").onclick = function(e) {
+        e.preventDefault();
+        exportToCSV();
+    };
+    
+    document.getElementById("logoutBtn").onclick = function(e) {
+        e.preventDefault();
+        window.location.href = "index.html";
+    };
+
+    applyFilters();
+    updateStats();
+    
+    window.onclick = function(e) {
+        const modal = document.getElementById("pollsModal");
+        if (e.target === modal) modal.style.display = "none";
+    };
+</script>
+</body>
+</html>

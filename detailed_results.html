@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pollitiks · Detailed Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #eef5f2;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: #0a2f28;
+            color: white;
+            height: 100vh;
+            position: relative;
+            flex-shrink: 0;
+            padding: 2rem 1.2rem;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Logo Container at Top of Sidebar */
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f5b042;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9E79F, #F7DC6F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #cbe9e2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #1f4e42;
+        }
+
+        .logout-btn {
+            background: #d9534f;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* POLL SELECTOR */
+        .selector-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .poll-select-group {
+            flex: 2;
+            min-width: 250px;
+        }
+
+        .poll-select-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1f4e42;
+        }
+
+        .poll-select-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid #cbdcd6;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-primary {
+            background: #1f6e5c;
+            color: white;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #0f5a49;
+        }
+
+        /* SUMMARY CARD */
+        .summary-card {
+            background: linear-gradient(135deg, #1f6e5c, #0f4e3f);
+            color: white;
+            border-radius: 1.5rem;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item .label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .summary-item .value {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+        }
+
+        /* CHARTS GRID */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chart-card h3 {
+            font-size: 1.2rem;
+            color: #2c5a4d;
+            margin-bottom: 1rem;
+            border-left: 4px solid #f5b042;
+            padding-left: 12px;
+        }
+
+        .chart-container {
+            height: 280px;
+            position: relative;
+        }
+
+        canvas {
+            max-height: 250px;
+            width: 100%;
+        }
+
+        /* PUROK BREAKDOWN */
+        .purok-breakdown {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .purok-breakdown h3 {
+            margin-bottom: 1rem;
+            color: #1f4e42;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0ece7;
+        }
+
+        th {
+            background: #eef5f2;
+            font-weight: 600;
+            color: #1f4e42;
+        }
+
+        /* TEXT SUMMARY */
+        .text-summary {
+            background: #f9f7f0;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-top: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .text-summary h4 {
+            color: #1f4e42;
+            margin-bottom: 1rem;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            color: #6c8b82;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 80px; padding: 1rem 0.5rem; }
+            .sidebar span { display: none; }
+            .nav-item { justify-content: center; }
+            .sidebar-logo img { width: 60px; height: 60px; }
+            .sidebar h2 { font-size: 1.2rem; }
+            .charts-grid { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            .sidebar, .logout-btn, .action-buttons, .selector-card button { display: none; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <!-- Logo at Top of Sidebar -->
+    <div class="sidebar-logo">
+        <img src="image/logo.jfif" alt="Barangay Banca-Banca Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=Logo';">
+    </div>
+    <h2><i class="fas fa-poll"></i><span> Pollitiks</span></h2>
+    <a href="admin_dashboard.html" class="nav-item"><i class="fas fa-home"></i><span> Dashboard</span></a>
+    <a href="detailed_results.html" class="nav-item active"><i class="fas fa-chart-pie"></i><span> Detailed Results</span></a>
+    <a href="heatmap.html" class="nav-item"><i class="fas fa-map-marked-alt"></i><span> Heatmap</span></a>
+    <a href="notifications.html" class="nav-item"><i class="fas fa-bell"></i><span> Notifications</span></a>
+    <a href="respondents.html" class="nav-item"><i class="fas fa-users"></i><span> Respondents</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span> Settings</span></a>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-line"></i> Detailed Results · Barangay Banca-Banca</h1>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="selector-card">
+        <div class="poll-select-group">
+            <label><i class="fas fa-vote-yield"></i> Select Poll</label>
+            <select id="pollSelect"></select>
+        </div>
+        <div class="action-buttons">
+            <button id="exportBtn" class="btn-primary"><i class="fas fa-download"></i> Export CSV</button>
+            <button id="printBtn" class="btn-primary"><i class="fas fa-print"></i> Print</button>
+        </div>
+    </div>
+
+    <div id="summarySection" class="summary-card"></div>
+    
+    <div class="charts-grid">
+        <div class="chart-card"><h3><i class="fas fa-chart-bar"></i> Respondents by Purok</h3><div class="chart-container"><canvas id="purokBarChart"></canvas></div></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Candidate Preference</h3><div class="chart-container"><canvas id="choicePieChart"></canvas></div></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-line"></i> Voter Turnout Timeline</h3><div class="chart-container"><canvas id="turnoutLineChart"></canvas></div></div>
+        <div class="chart-card"><h3><i class="fas fa-chart-pie"></i> Age Demographics</h3><div class="chart-container"><canvas id="agePieChart"></canvas></div></div>
+    </div>
+
+    <div class="purok-breakdown">
+        <h3><i class="fas fa-layer-group"></i> Votes per Purok & Candidate Matrix</h3>
+        <div id="breakdownTable"></div>
+    </div>
+    
+    <div id="textSummary" class="text-summary"></div>
+    <div class="footer-note">
+        <i class="fas fa-chart-simple"></i> Data reflects real-time respondent votes · Hover over charts for details
+    </div>
+</div>
+
+<script>
+    let polls = JSON.parse(localStorage.getItem('pollitiks_polls')) || [];
+    let chartInstances = {};
+
+    if (polls.length === 0) {
+        polls = [
+            { id: "p1", title: "Barangay Captain Election 2026", position: "kapitan", question: "Who is your preferred Barangay Captain?", choices: ["Luis Manzano", "Angel Locsin"], responses: [
+                { respondentId: 2, choice: "Luis Manzano", purok: "Purok 1", age: 42, comment: "Good leader" },
+                { respondentId: 3, choice: "Angel Locsin", purok: "Purok 2", age: 55, comment: "" },
+                { respondentId: 4, choice: "Luis Manzano", purok: "Purok 3", age: 27, comment: "" },
+                { respondentId: 2, choice: "Luis Manzano", purok: "Purok 1", age: 38, comment: "Trustworthy" },
+                { respondentId: 5, choice: "Angel Locsin", purok: "Purok 4", age: 45, comment: "Integrity" },
+                { respondentId: 3, choice: "Luis Manzano", purok: "Purok 2", age: 29, comment: "" },
+                { respondentId: 4, choice: "Angel Locsin", purok: "Purok 3", age: 61, comment: "Experienced" }
+            ], createdAt: "2026-03-20", active: true },
+            { id: "p2", title: "Kagawad Survey", position: "kagawad", question: "Who is your preferred Barangay Kagawad?", choices: ["Alice Reyes", "Ben Cruz", "Carol Dimagiba"], responses: [
+                { respondentId: 2, choice: "Alice Reyes", purok: "Purok 1", age: 42 },
+                { respondentId: 3, choice: "Ben Cruz", purok: "Purok 2", age: 55 },
+                { respondentId: 5, choice: "Carol Dimagiba", purok: "Purok 4", age: 38 },
+                { respondentId: 2, choice: "Alice Reyes", purok: "Purok 1", age: 29 },
+                { respondentId: 4, choice: "Ben Cruz", purok: "Purok 3", age: 47 },
+                { respondentId: 3, choice: "Carol Dimagiba", purok: "Purok 2", age: 33 },
+                { respondentId: 4, choice: "Alice Reyes", purok: "Purok 3", age: 52 }
+            ], createdAt: "2026-03-21", active: true }
+        ];
+    }
+
+    function getPollById(id) { return polls.find(p => p.id === id); }
+
+    function populateSelect() {
+        const select = document.getElementById('pollSelect');
+        select.innerHTML = polls.map(p => `<option value="${p.id}">${p.title} (${p.position.toUpperCase()})</option>`).join('');
+        select.onchange = () => renderAll(select.value);
+        if (polls.length) renderAll(polls[0].id);
+    }
+
+    function renderAll(pollId) {
+        const poll = getPollById(pollId);
+        if (!poll) return;
+        updateSummary(poll);
+        Object.values(chartInstances).forEach(c => c?.destroy());
+        chartInstances = {};
+        buildAllCharts(poll);
+        buildMatrix(poll);
+        buildText(poll);
+    }
+
+    function updateSummary(poll) {
+        const total = poll.responses.length;
+        const purokCounts = { "Purok 1": 0, "Purok 2": 0, "Purok 3": 0, "Purok 4": 0 };
+        const choiceVotes = {};
+        poll.choices.forEach(c => choiceVotes[c] = 0);
+        poll.responses.forEach(r => { purokCounts[r.purok]++; choiceVotes[r.choice]++; });
+        const top = Object.entries(choiceVotes).sort((a, b) => b[1] - a[1])[0];
+        const topPurok = Object.entries(purokCounts).sort((a, b) => b[1] - a[1])[0];
+        
+        document.getElementById('summarySection').innerHTML = `
+            <div class="summary-item"><div class="label">TOTAL RESPONSES</div><div class="value">${total}</div></div>
+            <div class="summary-item"><div class="label">LEADING CANDIDATE</div><div class="value">${top?.[0] || 'N/A'}</div><div class="label">${top?.[1] || 0} votes (${total ? ((top?.[1]/total)*100).toFixed(1) : 0}%)</div></div>
+            <div class="summary-item"><div class="label">HIGHEST TURNOUT PUROK</div><div class="value">${topPurok?.[0] || 'N/A'}</div><div class="label">${topPurok?.[1] || 0} respondents</div></div>
+            <div class="summary-item"><div class="label">POLL DETAILS</div><div class="value">${poll.title}</div><div class="label">Created: ${poll.createdAt} · ${poll.active ? 'Active' : 'Ended'}</div></div>
+        `;
+    }
+
+    function buildAllCharts(poll) {
+        const puroks = ["Purok 1", "Purok 2", "Purok 3", "Purok 4"];
+        const purokCounts = puroks.map(p => poll.responses.filter(r => r.purok === p).length);
+        const choiceCounts = poll.choices.map(c => poll.responses.filter(r => r.choice === c).length);
+        
+        const ageGroups = { "18-30": 0, "31-50": 0, "51+": 0 };
+        poll.responses.forEach(r => {
+            if (r.age <= 30) ageGroups["18-30"]++;
+            else if (r.age <= 50) ageGroups["31-50"]++;
+            else ageGroups["51+"]++;
+        });
+        
+        const turnoutData = [Math.floor(poll.responses.length * 0.3), Math.floor(poll.responses.length * 0.6), poll.responses.length];
+        
+        chartInstances.purokBar = new Chart(document.getElementById("purokBarChart"), {
+            type: 'bar', data: { labels: puroks, datasets: [{ label: 'Respondents', data: purokCounts, backgroundColor: '#1f6e5c' }] }
+        });
+        
+        chartInstances.choicePie = new Chart(document.getElementById("choicePieChart"), {
+            type: 'pie', data: { labels: poll.choices, datasets: [{ data: choiceCounts, backgroundColor: ['#e63946', '#2a9d8f', '#9b59b6', '#3498db', '#e67e22', '#f1c40f'] }] }
+        });
+        
+        chartInstances.turnoutLine = new Chart(document.getElementById("turnoutLineChart"), {
+            type: 'line', data: { labels: ['Week 1', 'Week 2', 'Week 3'], datasets: [{ label: 'Cumulative Votes', data: turnoutData, borderColor: '#1f6e5c', backgroundColor: 'rgba(31,110,92,0.1)', fill: true, tension: 0.3 }] }
+        });
+        
+        chartInstances.agePie = new Chart(document.getElementById("agePieChart"), {
+            type: 'pie', data: { labels: Object.keys(ageGroups), datasets: [{ data: Object.values(ageGroups), backgroundColor: ['#f4d03f', '#5dade2', '#e67e22'] }] }
+        });
+    }
+
+    function buildMatrix(poll) {
+        const puroks = ["Purok 1", "Purok 2", "Purok 3", "Purok 4"];
+        const matrix = {};
+        puroks.forEach(p => { matrix[p] = {}; poll.choices.forEach(c => matrix[p][c] = 0); });
+        poll.responses.forEach(r => { if (matrix[r.purok]) matrix[r.purok][r.choice]++; });
+        
+        let html = '<table><thead><tr>';
+        html += '<th>Purok / Candidate</th>';
+        poll.choices.forEach(c => { html += `<th>${c}</th>`; });
+        html += '<th>Total Votes</th>';
+        html += '</tr></thead><tbody>';
+        
+        puroks.forEach(p => {
+            const total = poll.choices.reduce((s, c) => s + matrix[p][c], 0);
+            html += '<tr>';
+            html += `<td><strong>${p}</strong></td>`;
+            poll.choices.forEach(c => { html += `<td>${matrix[p][c]}</td>`; });
+            html += `<td><strong>${total}</strong></td>`;
+            html += '</tr>';
+        });
+        
+        const grandTotal = poll.responses.length;
+        html += '<tr style="background:#eef5f2;">';
+        html += '<td><strong>TOTAL</strong></td>';
+        poll.choices.forEach(c => { html += `<td><strong>${poll.responses.filter(r => r.choice === c).length}</strong></td>`; });
+        html += `<td><strong>${grandTotal}</strong></td>`;
+        html += '</tr>';
+        html += '</tbody></table>';
+        
+        document.getElementById('breakdownTable').innerHTML = html;
+    }
+
+    function buildText(poll) {
+        const puroks = ["Purok 1", "Purok 2", "Purok 3", "Purok 4"];
+        const topChoicesPerPurok = [];
+        puroks.forEach(p => {
+            const votesInPurok = poll.responses.filter(r => r.purok === p);
+            const choiceCount = {};
+            poll.choices.forEach(c => choiceCount[c] = 0);
+            votesInPurok.forEach(v => choiceCount[v.choice]++);
+            const top = Object.entries(choiceCount).sort((a,b)=>b[1]-a[1])[0];
+            topChoicesPerPurok.push(`<strong>${p}</strong>: ${top ? top[0] : 'No votes'} (${top ? top[1] : 0} votes)`);
+        });
+        
+        const topOverall = poll.choices.map(c => ({ name: c, votes: poll.responses.filter(r => r.choice === c).length })).sort((a, b) => b.votes - a.votes)[0];
+        const feedbackCount = poll.responses.filter(r => r.comment && r.comment.trim()).length;
+        
+        document.getElementById('textSummary').innerHTML = `
+            <h4><i class="fas fa-clipboard-list"></i> Executive Summary: ${poll.title}</h4>
+            <p><i class="fas fa-calendar"></i> <strong>Poll Date:</strong> ${poll.createdAt} · <strong>Status:</strong> ${poll.active ? 'Active Polling' : 'Concluded'}</p>
+            <p><i class="fas fa-chart-simple"></i> <strong>Total Responses:</strong> ${poll.responses.length} registered voters participated</p>
+            <p><i class="fas fa-crown"></i> <strong>Overall Leading Choice:</strong> ${topOverall.name} with ${topOverall.votes} votes (${poll.responses.length ? ((topOverall.votes/poll.responses.length)*100).toFixed(1) : 0}% share)</p>
+            <p><i class="fas fa-map-marker-alt"></i> <strong>Top Choice per Purok:</strong> ${topChoicesPerPurok.join(' · ')}</p>
+            <p><i class="fas fa-comment"></i> <strong>Feedback Summary:</strong> ${feedbackCount} respondents provided comments/suggestions</p>
+        `;
+    }
+
+    document.getElementById('exportBtn').onclick = () => {
+        alert("CSV Export - Full data export would be available in production");
+    };
+    document.getElementById('printBtn').onclick = () => window.print();
+    document.getElementById('logoutBtn').onclick = () => window.location.href = "index.html";
+
+    populateSelect();
+</script>
+</body>
+</html>

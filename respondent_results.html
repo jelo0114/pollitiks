@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pollitiks · View Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #eef5f2;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: #0a2f28;
+            color: white;
+            height: 100vh;
+            position: relative;
+            flex-shrink: 0;
+            padding: 2rem 1.2rem;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Logo Container at Top of Sidebar */
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f5b042;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9E79F, #F7DC6F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #cbe9e2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #1f4e42;
+        }
+
+        .logout-btn {
+            background: #d9534f;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* WELCOME HEADER */
+        .welcome-header {
+            background: linear-gradient(135deg, #1f6e5c, #0f4e3f);
+            border-radius: 1.5rem;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .welcome-text h3 {
+            font-size: 1.2rem;
+        }
+
+        .datetime {
+            text-align: right;
+            background: rgba(255,255,255,0.15);
+            padding: 0.5rem 1.2rem;
+            border-radius: 1rem;
+        }
+
+        .datetime .time {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .datetime .date {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        /* SELECTOR CARD */
+        .selector-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .poll-select-group {
+            margin-bottom: 1rem;
+        }
+
+        .poll-select-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1f4e42;
+        }
+
+        .poll-select-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            border: 1px solid #cbdcd6;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+        }
+
+        /* SUMMARY CARDS */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            border-left: 4px solid #1f6e5c;
+        }
+
+        .summary-card h4 {
+            font-size: 0.8rem;
+            color: #6c8b82;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-card .value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #1f6e5c;
+        }
+
+        /* CHART CARD */
+        .chart-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chart-card h3 {
+            font-size: 1.2rem;
+            color: #2c5a4d;
+            margin-bottom: 1rem;
+            border-left: 4px solid #f5b042;
+            padding-left: 12px;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+
+        /* TABLE */
+        .table-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            overflow-x: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .table-card h3 {
+            font-size: 1.2rem;
+            color: #2c5a4d;
+            margin-bottom: 1rem;
+            border-left: 4px solid #f5b042;
+            padding-left: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0ece7;
+        }
+
+        th {
+            background: #eef5f2;
+            font-weight: 600;
+            color: #1f4e42;
+        }
+
+        .candidate-name {
+            font-weight: 600;
+        }
+
+        .candidate-party {
+            display: block;
+            margin-top: 4px;
+            font-size: 0.8rem;
+            color: #6c8b82;
+            font-weight: 500;
+        }
+
+        .vote-bar {
+            background: #e0ece7;
+            border-radius: 20px;
+            height: 8px;
+            overflow: hidden;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        .vote-bar-fill {
+            background: #1f6e5c;
+            height: 100%;
+            border-radius: 20px;
+            transition: width 0.3s;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #8ba89e;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 80px; padding: 1rem 0.5rem; }
+            .sidebar span { display: none; }
+            .nav-item { justify-content: center; }
+            .sidebar-logo img { width: 60px; height: 60px; }
+            .sidebar h2 { font-size: 1.2rem; }
+            .welcome-header { flex-direction: column; text-align: center; }
+            .datetime { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <!-- Logo at Top of Sidebar -->
+    <div class="sidebar-logo">
+        <img src="image/logo.jfif" alt="Barangay Banca-Banca Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=Logo';">
+    </div>
+    <h2><i class="fas fa-poll"></i><span> Pollitiks</span></h2>
+    <a href="respondent_dashboard.html" class="nav-item"><i class="fas fa-home"></i><span> Dashboard</span></a>
+    <a href="poll_history.html" class="nav-item"><i class="fas fa-history"></i><span> Poll History</span></a>
+    <a href="respondent_results.html" class="nav-item active"><i class="fas fa-chart-line"></i><span> View Results</span></a>
+    <a href="respondent_notifications.html" class="nav-item"><i class="fas fa-bell"></i><span> Notifications</span></a>
+    <a href="respondent_account.html" class="nav-item"><i class="fas fa-user-circle"></i><span> My Account</span></a>
+    <a href="respondent_settings.html" class="nav-item"><i class="fas fa-cog"></i><span> Settings</span></a>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h1><i class="fas fa-chart-line"></i> View Poll Results</h1>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <!-- Welcome Header -->
+    <div class="welcome-header">
+        <div class="welcome-text">
+            <h3><i class="fas fa-chart-simple"></i> Welcome, <span id="respondentName">Loading...</span>!</h3>
+        </div>
+        <div class="datetime">
+            <div class="time" id="currentTime">--:--:--</div>
+            <div class="date" id="currentDate">--/--/----</div>
+        </div>
+    </div>
+
+    <!-- Poll Selector -->
+    <div class="selector-card">
+        <div class="poll-select-group">
+            <label><i class="fas fa-vote-yield"></i> Select a Poll to View Results</label>
+            <select id="pollSelect">
+                <option value="">Loading polls...</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Results Container -->
+    <div id="resultsContainer"></div>
+</div>
+
+<script>
+    // Get current logged-in user
+    let currentUser = JSON.parse(localStorage.getItem('pollitiks_current_user'));
+    if (!currentUser) {
+        window.location.href = "index.html";
+    }
+
+    // Load data
+    let polls = JSON.parse(localStorage.getItem('pollitiks_polls')) || [];
+    let users = JSON.parse(localStorage.getItem('pollitiks_users')) || [];
+    let currentChart = null;
+
+    // Get respondent details
+    let respondent = users.find(u => u.id === currentUser.id);
+    if (!respondent) {
+        respondent = currentUser;
+    }
+
+    // Display respondent name
+    document.getElementById("respondentName").innerHTML = respondent.fullname || "Valued Voter";
+
+    // Update current time and date
+    function updateDateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-PH', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            hour12: true 
+        });
+        const dateString = now.toLocaleDateString('en-PH', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        document.getElementById("currentTime").innerHTML = timeString;
+        document.getElementById("currentDate").innerHTML = dateString;
+    }
+    
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // Populate poll dropdown
+    function populatePollSelect() {
+        const select = document.getElementById("pollSelect");
+        
+        if (polls.length === 0) {
+            select.innerHTML = '<option value="">No polls available</option>';
+            return;
+        }
+        
+        const sortedPolls = [...polls].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        
+        select.innerHTML = sortedPolls.map(poll => {
+            const status = poll.active && !poll.ended ? '(Active)' : '(Ended)';
+            return `<option value="${poll.id}">${poll.title} ${status}</option>`;
+        }).join('');
+        
+        select.onchange = () => {
+            if (select.value) {
+                renderResults(select.value);
+            }
+        };
+        
+        if (sortedPolls.length > 0) {
+            select.value = sortedPolls[0].id;
+            renderResults(sortedPolls[0].id);
+        }
+    }
+
+    function getCandidateParty(poll, choice) {
+        if (!poll || !poll.candidateParties) return '';
+        const idx = poll.choices.indexOf(choice);
+        return idx >= 0 ? (poll.candidateParties[idx] || '') : '';
+    }
+
+    // Render results for selected poll
+    function renderResults(pollId) {
+        const poll = polls.find(p => p.id === pollId);
+        if (!poll) return;
+        
+        const container = document.getElementById("resultsContainer");
+        const totalVotes = poll.responses?.length || 0;
+        
+        const candidateVotes = {};
+        poll.choices.forEach(c => candidateVotes[c] = 0);
+        poll.responses?.forEach(r => {
+            if (candidateVotes[r.choice] !== undefined) {
+                candidateVotes[r.choice]++;
+            }
+        });
+        
+        const sortedCandidates = Object.entries(candidateVotes).sort((a, b) => b[1] - a[1]);
+        const winner = sortedCandidates[0];
+        const winnerPercentage = totalVotes > 0 ? ((winner[1] / totalVotes) * 100).toFixed(1) : 0;
+        
+        const totalRespondents = users.filter(u => u.role === 'respondent').length;
+        const participationRate = totalRespondents > 0 ? ((totalVotes / totalRespondents) * 100).toFixed(1) : 0;
+        
+        const candidateRows = poll.choices.map(choice => {
+            const votes = candidateVotes[choice];
+            const percentage = totalVotes > 0 ? ((votes / totalVotes) * 100).toFixed(1) : 0;
+            const isWinner = choice === winner[0];
+            const party = getCandidateParty(poll, choice);
+            
+            return `
+                <tr>
+                    <td class="candidate-name">
+                        ${isWinner ? '<i class="fas fa-trophy" style="color:#f5b042;"></i> ' : ''}
+                        ${choice}
+                        ${party ? `<span class="candidate-party"><i class="fas fa-people-group"></i> ${party}</span>` : ''}
+                    </td>
+                    <td>${votes}</td>
+                    <td>${percentage}%</td>
+                    <td style="width: 40%;">
+                        <div class="vote-bar">
+                            <div class="vote-bar-fill" style="width: ${percentage}%;"></div>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+        
+        const summaryHtml = `
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h4><i class="fas fa-users"></i> Total Responses</h4>
+                    <div class="value">${totalVotes}</div>
+                </div>
+                <div class="summary-card">
+                    <h4><i class="fas fa-trophy"></i> Leading Candidate</h4>
+                    <div class="value">${winner?.[0] || 'N/A'}</div>
+                    <div style="font-size:0.8rem; color:#6c8b82;">${winner?.[1] || 0} votes (${winnerPercentage}%)</div>
+                </div>
+                <div class="summary-card">
+                    <h4><i class="fas fa-chart-line"></i> Participation Rate</h4>
+                    <div class="value">${participationRate}%</div>
+                    <div style="font-size:0.8rem; color:#6c8b82;">${totalVotes} out of ${totalRespondents} voters</div>
+                </div>
+                <div class="summary-card">
+                    <h4><i class="fas fa-calendar-alt"></i> Poll Status</h4>
+                    <div class="value">${poll.active && !poll.ended ? '🟢 Active' : '🔴 Ended'}</div>
+                    <div style="font-size:0.8rem; color:#6c8b82;">Created: ${new Date(poll.createdAt).toLocaleDateString()}</div>
+                </div>
+            </div>
+        `;
+        
+        const chartHtml = `
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-bar"></i> Candidate Vote Distribution</h3>
+                <div class="chart-container">
+                    <canvas id="resultsChart"></canvas>
+                </div>
+            </div>
+        `;
+        
+        const tableHtml = `
+            <div class="table-card">
+                <h3><i class="fas fa-table-list"></i> Detailed Results by Candidate</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Votes</th>
+                            <th>Percentage</th>
+                            <th>Visual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${candidateRows}
+                    </tbody>
+                </table>
+                ${poll.expirationDate ? `
+                    <p style="margin-top: 1rem; font-size: 0.8rem; color: #6c8b82;">
+                        <i class="fas fa-hourglass-half"></i> This poll ${poll.expirationDate < new Date().toISOString().split('T')[0] ? 'expired on' : 'expires on'} 
+                        ${new Date(poll.expirationDate).toLocaleDateString()}
+                    </p>
+                ` : ''}
+                ${poll.ended ? `
+                    <p style="margin-top: 1rem; font-size: 0.8rem; color: #856404;">
+                        <i class="fas fa-flag-checkered"></i> This poll was ended by the administrator.
+                    </p>
+                ` : ''}
+            </div>
+        `;
+        
+        container.innerHTML = summaryHtml + chartHtml + tableHtml;
+        
+        setTimeout(() => {
+            const ctx = document.getElementById('resultsChart').getContext('2d');
+            if (currentChart) {
+                currentChart.destroy();
+            }
+            
+            const chartData = {
+                labels: poll.choices,
+                datasets: [{
+                    label: 'Votes',
+                    data: poll.choices.map(c => candidateVotes[c]),
+                    backgroundColor: ['#e63946', '#2a9d8f', '#9b59b6', '#3498db', '#e67e22', '#f1c40f', '#1abc9c', '#e74c3c'],
+                    borderWidth: 0,
+                    borderRadius: 8
+                }]
+            };
+            
+            currentChart = new Chart(ctx, {
+                type: 'bar',
+                data: chartData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const total = poll.responses?.length || 0;
+                                    const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                                    return `${value} votes (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Votes',
+                                color: '#2c5a4d'
+                            },
+                            grid: {
+                                color: '#e0ece7'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Candidates',
+                                color: '#2c5a4d'
+                            },
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }, 100);
+    }
+
+    // Logout
+    document.getElementById("logoutBtn").onclick = () => {
+        localStorage.removeItem('pollitiks_current_user');
+        window.location.href = "index.html";
+    };
+    
+    // Initialize
+    populatePollSelect();
+</script>
+</body>
+</html>

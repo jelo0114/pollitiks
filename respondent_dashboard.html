@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pollitiks · Respondent Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #eef5f2;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: #0a2f28;
+            color: white;
+            height: 100vh;
+            position: relative;
+            flex-shrink: 0;
+            padding: 2rem 1.2rem;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Logo Container at Top of Sidebar */
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f5b042;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9E79F, #F7DC6F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #cbe9e2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .welcome-header {
+            background: linear-gradient(135deg, #1f6e5c, #0f4e3f);
+            border-radius: 1.5rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .welcome-text h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .welcome-text h2 i {
+            margin-right: 10px;
+        }
+
+        .welcome-text p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .datetime {
+            text-align: right;
+            background: rgba(255,255,255,0.15);
+            padding: 0.8rem 1.5rem;
+            border-radius: 1rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .datetime .time {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .datetime .date {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background: #d9534f;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #1f6e5c;
+        }
+
+        .poll-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .poll-card h3 {
+            color: #1f4e42;
+            margin-bottom: 0.5rem;
+        }
+
+        .answered-badge {
+            background: #1f6e5c;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            display: inline-block;
+        }
+
+        .choice-option {
+            margin: 10px 0;
+            padding: 12px;
+            border: 1px solid #e0ece7;
+            border-radius: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .choice-option:hover {
+            background: #f0f5f2;
+            border-color: #1f6e5c;
+        }
+
+        .choice-option.selected {
+            background: #1f6e5c;
+            color: white;
+            border-color: #1f6e5c;
+        }
+
+        .choice-option img {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .choice-option i {
+            font-size: 2rem;
+            width: 50px;
+            text-align: center;
+        }
+
+        .choice-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .choice-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .choice-party {
+            font-size: 0.8rem;
+            color: #6c8b82;
+        }
+
+        .choice-option.selected .choice-party {
+            color: rgba(255,255,255,0.85);
+        }
+
+        .comment-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: #f9f9f9;
+            border-radius: 1rem;
+        }
+
+        .comment-box textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 1rem;
+            border: 1px solid #ccc;
+            resize: vertical;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 80px; padding: 1rem 0.5rem; }
+            .sidebar span { display: none; }
+            .nav-item { justify-content: center; }
+            .sidebar-logo img { width: 60px; height: 60px; }
+            .sidebar h2 { font-size: 1.2rem; }
+            .welcome-header { flex-direction: column; text-align: center; }
+            .datetime { text-align: center; }
+            .choice-option img { width: 40px; height: 40px; }
+            .choice-option i { font-size: 1.5rem; width: 40px; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <!-- Logo at Top of Sidebar -->
+    <div class="sidebar-logo">
+        <img src="image/logo.jfif" alt="Barangay Banca-Banca Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=Logo';">
+    </div>
+    <h2><i class="fas fa-poll"></i><span> Pollitiks</span></h2>
+    <a href="respondent_dashboard.html" class="nav-item active"><i class="fas fa-home"></i><span> Dashboard</span></a>
+    <a href="poll_history.html" class="nav-item"><i class="fas fa-history"></i><span> Poll History</span></a>
+    <a href="respondent_results.html" class="nav-item"><i class="fas fa-chart-line"></i><span> View Results</span></a>
+    <a href="respondent_notifications.html" class="nav-item"><i class="fas fa-bell"></i><span> Notifications</span></a>
+    <a href="respondent_account.html" class="nav-item"><i class="fas fa-user-circle"></i><span> My Account</span></a>
+    <a href="respondent_settings.html" class="nav-item"><i class="fas fa-cog"></i><span> Settings</span></a>
+</div>
+
+<div class="main-content">
+    <!-- WELCOME HEADER -->
+    <div class="welcome-header">
+        <div class="welcome-text">
+            <h2><i class="fas fa-hand-peace"></i> Welcome, <span id="respondentName">Loading...</span>!</h2>
+            <p><i class="fas fa-map-marker-alt"></i> Purok: <span id="respondentPurok">-</span> | <i class="fas fa-id-card"></i> Voter ID: <span id="respondentVoterId">-</span></p>
+        </div>
+        <div style="display: flex; gap: 1rem; align-items: center;">
+            <div class="datetime">
+                <div class="time" id="currentTime">--:--:--</div>
+                <div class="date" id="currentDate">--/--/----</div>
+            </div>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD CONTENT - Active Polls Only -->
+    <div id="dashboardContent">
+        <div class="stats-grid" id="statsGrid"></div>
+        <div id="activePollsContainer"></div>
+    </div>
+</div>
+
+<script>
+    // Get current logged-in user
+    let currentUser = JSON.parse(localStorage.getItem('pollitiks_current_user'));
+    if (!currentUser) {
+        window.location.href = "index.html";
+    }
+
+    // Load data
+    let polls = JSON.parse(localStorage.getItem('pollitiks_polls')) || [];
+    let users = JSON.parse(localStorage.getItem('pollitiks_users')) || [];
+
+    // Get respondent details
+    let respondent = users.find(u => u.id === currentUser.id);
+    if (!respondent) {
+        respondent = currentUser;
+    }
+
+    // Display respondent name and info
+    document.getElementById("respondentName").innerHTML = respondent.fullname || "Valued Voter";
+    document.getElementById("respondentPurok").innerHTML = respondent.purok || "Not Assigned";
+    document.getElementById("respondentVoterId").innerHTML = respondent.voterId || "N/A";
+
+    // Update current time and date
+    function updateDateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-PH', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            hour12: true 
+        });
+        const dateString = now.toLocaleDateString('en-PH', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        document.getElementById("currentTime").innerHTML = timeString;
+        document.getElementById("currentDate").innerHTML = dateString;
+    }
+    
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // Check for expired polls
+    function checkExpiredPolls() {
+        const today = new Date().toISOString().split('T')[0];
+        let updated = false;
+        polls.forEach(poll => {
+            if (poll.expirationDate && poll.expirationDate < today && poll.active && !poll.ended) {
+                poll.active = false;
+                poll.ended = true;
+                updated = true;
+            }
+        });
+        if (updated) {
+            localStorage.setItem('pollitiks_polls', JSON.stringify(polls));
+        }
+    }
+    checkExpiredPolls();
+
+    // Get all active polls
+    function getAllActivePolls() {
+        return polls.filter(p => p.active && !p.ended);
+    }
+
+    // Check if user answered a specific poll
+    function hasUserAnswered(pollId) {
+        const poll = polls.find(p => p.id === pollId);
+        return poll?.responses?.some(r => r.respondentId === respondent.id) || false;
+    }
+
+    // Get user's answer for a poll
+    function getUserAnswer(pollId) {
+        const poll = polls.find(p => p.id === pollId);
+        return poll?.responses?.find(r => r.respondentId === respondent.id);
+    }
+
+    function getCandidateParty(poll, idx) {
+        if (!poll || !poll.candidateParties) return '';
+        return poll.candidateParties[idx] || '';
+    }
+
+    // Update stats
+    function updateStats() {
+        const activePolls = getAllActivePolls().length;
+        const answered = polls.filter(p => p.responses?.some(r => r.respondentId === respondent.id)).length;
+        const pending = activePolls - answered;
+        
+        document.getElementById("statsGrid").innerHTML = `
+            <div class="stat-card"><h3>${activePolls}</h3><p>Active Polls</p></div>
+            <div class="stat-card"><h3>${answered}</h3><p>Polls Answered</p></div>
+            <div class="stat-card"><h3>${pending}</h3><p>Pending Polls</p></div>
+        `;
+    }
+
+    let selectedChoices = {};
+
+    function selectChoice(pollId, choice) {
+        selectedChoices[pollId] = choice;
+        document.querySelectorAll(`#choices-${pollId} .choice-option`).forEach(el => {
+            el.classList.remove('selected');
+            if (el.getAttribute('data-choice') === choice) {
+                el.classList.add('selected');
+            }
+        });
+    }
+
+    function submitVote(pollId) {
+        const poll = polls.find(p => p.id === pollId);
+        if (!poll) return;
+        
+        const selectedChoice = selectedChoices[pollId];
+        if (!selectedChoice) {
+            document.getElementById(`message-${pollId}`).innerHTML = '<div class="alert alert-warning">Please select a candidate first.</div>';
+            return;
+        }
+        
+        const comment = document.getElementById(`comment-${pollId}`)?.value || '';
+        
+        const vote = {
+            respondentId: respondent.id,
+            choice: selectedChoice,
+            purok: respondent.purok,
+            age: respondent.age,
+            comment: comment,
+            votedAt: new Date().toISOString()
+        };
+        
+        if (!poll.responses) poll.responses = [];
+        poll.responses.push(vote);
+        
+        localStorage.setItem('pollitiks_polls', JSON.stringify(polls));
+        
+        document.getElementById(`message-${pollId}`).innerHTML = '<div class="alert alert-success">✅ Vote submitted successfully! Thank you for participating.</div>';
+        
+        setTimeout(() => {
+            renderActivePolls();
+            updateStats();
+        }, 1500);
+    }
+
+    // Render active polls with candidate photos
+    function renderActivePolls() {
+        const container = document.getElementById("activePollsContainer");
+        const activePolls = getAllActivePolls();
+        
+        if (activePolls.length === 0) {
+            container.innerHTML = `
+                <div class="poll-card" style="text-align:center;">
+                    <i class="fas fa-check-circle" style="font-size:3rem; color:#1f6e5c;"></i>
+                    <h3>No Active Polls</h3>
+                    <p>There are no active polls at the moment. Check back later!</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = activePolls.map(poll => {
+            const userAnswered = hasUserAnswered(poll.id);
+            const userAnswer = getUserAnswer(poll.id);
+            const isExpired = poll.expirationDate && poll.expirationDate < new Date().toISOString().split('T')[0];
+            
+            return `
+                <div class="poll-card" id="poll-${poll.id}">
+                    <div class="flex-between">
+                        <h3>${poll.title}</h3>
+                        ${userAnswered ? '<span class="answered-badge"><i class="fas fa-check-circle"></i> Already Answered</span>' : ''}
+                    </div>
+                    <p><strong>${poll.question}</strong></p>
+                    
+                    ${!userAnswered && !isExpired ? `
+                        <div id="choices-${poll.id}">
+                            ${poll.choices.map((choice, idx) => {
+                                const hasPhoto = poll.candidatePhotos && poll.candidatePhotos[idx];
+                                const party = getCandidateParty(poll, idx);
+                                return `
+                                    <div class="choice-option" onclick="selectChoice('${poll.id}', '${choice}')" data-choice="${choice}">
+                                        ${hasPhoto ? `<img src="${poll.candidatePhotos[idx]}" alt="${choice}">` : '<i class="fas fa-user-circle"></i>'}
+                                        <span class="choice-meta">
+                                            <span class="choice-text">${choice}</span>
+                                            ${party ? `<span class="choice-party"><i class="fas fa-people-group"></i> ${party}</span>` : ''}
+                                        </span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        
+                        ${poll.enableComments ? `
+                            <div class="comment-box">
+                                <label><i class="fas fa-comment"></i> Optional Comment / Feedback</label>
+                                <textarea id="comment-${poll.id}" rows="3" placeholder="Share your thoughts about this candidate or election..."></textarea>
+                            </div>
+                        ` : ''}
+                        
+                        <div style="margin-top: 1rem;">
+                            <button onclick="submitVote('${poll.id}')">Submit Vote</button>
+                        </div>
+                        <div id="message-${poll.id}" style="margin-top: 10px;"></div>
+                    ` : userAnswered ? `
+                        <div style="margin-top: 1rem; padding: 1rem; background: #eef5f2; border-radius: 1rem;">
+                            <p><i class="fas fa-check-circle" style="color:#1f6e5c;"></i> <strong>You voted for:</strong> ${userAnswer?.choice}</p>
+                            ${userAnswer?.comment ? `<p><i class="fas fa-comment"></i> <strong>Your comment:</strong> "${userAnswer.comment}"</p>` : ''}
+                            <p><small>Voted on: ${new Date(userAnswer?.votedAt).toLocaleString()}</small></p>
+                        </div>
+                    ` : isExpired ? `
+                        <div style="margin-top: 1rem; padding: 1rem; background: #f8d7da; border-radius: 1rem; color:#721c24;">
+                            <i class="fas fa-hourglass-end"></i> This poll has expired and is no longer accepting responses.
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Logout button
+    document.getElementById("logoutBtn").onclick = () => {
+        localStorage.removeItem('pollitiks_current_user');
+        window.location.href = "index.html";
+    };
+    
+    // Initialize dashboard
+    renderActivePolls();
+    updateStats();
+</script>
+</body>
+</html>

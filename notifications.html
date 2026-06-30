@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pollitiks · Notifications & Feedback</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #eef5f2;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: #0a2f28;
+            color: white;
+            height: 100vh;
+            position: relative;
+            flex-shrink: 0;
+            padding: 2rem 1.2rem;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Logo Container at Top of Sidebar */
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f5b042;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9E79F, #F7DC6F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #cbe9e2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #1f4e42;
+        }
+
+        .logout-btn {
+            background: #d9534f;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #e0ece7;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #6c8b82;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+
+        .tab-btn:hover {
+            background: #e0ece7;
+            color: #1f4e42;
+        }
+
+        .tab-btn.active {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* CARDS */
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .card-header h3 {
+            color: #1f4e42;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        button {
+            background: #1f6e5c;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0f4e3f;
+        }
+
+        .btn-sm {
+            padding: 4px 12px;
+            font-size: 0.75rem;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #1f6e5c;
+            color: #1f6e5c;
+        }
+
+        .btn-outline:hover {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* ANNOUNCEMENTS */
+        .announcement-card {
+            background: linear-gradient(135deg, #fff9e6, #fff3d6);
+            border-left: 4px solid #f5b042;
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 1rem;
+        }
+
+        .announcement-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #1f4e42;
+        }
+
+        .announcement-date {
+            font-size: 0.7rem;
+            color: #8ba89e;
+        }
+
+        .announcement-content {
+            margin: 10px 0;
+            color: #2c3e3a;
+        }
+
+        /* FEEDBACK */
+        .feedback-card {
+            background: #f9fafb;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #e0ece7;
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .feedback-user {
+            font-weight: 700;
+            color: #1f6e5c;
+        }
+
+        .feedback-poll {
+            font-size: 0.75rem;
+            background: #e0ece7;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .feedback-choice {
+            font-size: 0.75rem;
+            background: #f5b042;
+            color: #1f4e42;
+            padding: 2px 8px;
+            border-radius: 20px;
+        }
+
+        .feedback-message {
+            margin: 10px 0;
+            padding: 10px;
+            background: white;
+            border-radius: 0.75rem;
+            border-left: 3px solid #f5b042;
+        }
+
+        .reply-section {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #ddd;
+        }
+
+        .reply-input {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 1rem;
+            border: 1px solid #ccc;
+            margin-top: 8px;
+            resize: vertical;
+        }
+
+        .reply-display {
+            background: #eef5f2;
+            padding: 8px 12px;
+            border-radius: 0.75rem;
+            margin-top: 8px;
+            font-size: 0.85rem;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+        }
+
+        .modal.active {
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1f4e42;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 1rem;
+            border: 1px solid #ccc;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #8ba89e;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 80px; padding: 1rem 0.5rem; }
+            .sidebar span { display: none; }
+            .nav-item { justify-content: center; }
+            .sidebar-logo img { width: 60px; height: 60px; }
+            .sidebar h2 { font-size: 1.2rem; }
+            .tabs { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <!-- Logo at Top of Sidebar -->
+    <div class="sidebar-logo">
+        <img src="image/logo.jfif" alt="Barangay Banca-Banca Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=Logo';">
+    </div>
+    <h2><i class="fas fa-poll"></i><span> Pollitiks</span></h2>
+    <a href="admin_dashboard.html" class="nav-item"><i class="fas fa-home"></i><span> Dashboard</span></a>
+    <a href="detailed_results.html" class="nav-item"><i class="fas fa-chart-pie"></i><span> Detailed Results</span></a>
+    <a href="heatmap.html" class="nav-item"><i class="fas fa-map-marked-alt"></i><span> Heatmap</span></a>
+    <a href="notifications.html" class="nav-item active"><i class="fas fa-bell"></i><span> Notifications</span></a>
+    <a href="respondents.html" class="nav-item"><i class="fas fa-users"></i><span> Respondents</span></a>
+    <a href="settings.html" class="nav-item"><i class="fas fa-cog"></i><span> Settings</span></a>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h1><i class="fas fa-bell"></i> Notifications & Feedback Center</h1>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="announcements"><i class="fas fa-bullhorn"></i> Announcements</button>
+        <button class="tab-btn" data-tab="feedback"><i class="fas fa-comments"></i> Feedback & Comments</button>
+    </div>
+
+    <div id="announcementsTab" class="tab-content">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-plus-circle"></i> Create New Announcement</h3>
+                <button id="createAnnouncementBtn"><i class="fas fa-plus"></i> New Announcement</button>
+            </div>
+        </div>
+        <div id="announcementsList"></div>
+    </div>
+
+    <div id="feedbackTab" class="tab-content" style="display:none;">
+        <div class="card">
+            <div class="card-header">
+                <h3><i class="fas fa-comment-dots"></i> Feedback & Comments from Respondents</h3>
+            </div>
+        </div>
+        <div id="feedbackList"></div>
+    </div>
+</div>
+
+<div id="announcementModal" class="modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Create Announcement</h3>
+        <div class="form-group">
+            <label>Title</label>
+            <input type="text" id="announceTitle" placeholder="e.g., Election Reminder">
+        </div>
+        <div class="form-group">
+            <label>Content</label>
+            <textarea id="announceContent" rows="4" placeholder="Enter announcement details..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>Target Audience</label>
+            <select id="announceAudience">
+                <option value="all">All Respondents</option>
+                <option value="Purok 1">Purok 1 Only</option>
+                <option value="Purok 2">Purok 2 Only</option>
+                <option value="Purok 3">Purok 3 Only</option>
+                <option value="Purok 4">Purok 4 Only</option>
+            </select>
+        </div>
+        <button id="saveAnnouncementBtn">Save Announcement</button>
+        <button id="closeModalBtn" class="btn-outline" style="margin-top: 10px;">Cancel</button>
+    </div>
+</div>
+
+<script>
+    let announcements = JSON.parse(localStorage.getItem('pollitiks_announcements')) || [];
+    let polls = JSON.parse(localStorage.getItem('pollitiks_polls')) || [];
+    let users = JSON.parse(localStorage.getItem('pollitiks_users')) || [];
+    let replies = JSON.parse(localStorage.getItem('pollitiks_replies')) || [];
+
+    if (announcements.length === 0) {
+        announcements = [
+            { id: "ann1", title: "🗳️ Barangay Election Day Reminder", content: "The Barangay Election will be held on May 15, 2026. Please prepare your voter IDs and come to the Barangay Hall to cast your votes.", audience: "all", createdAt: new Date().toISOString() },
+            { id: "ann2", title: "📢 New Poll: Barangay Captain Survey", content: "A new poll for Barangay Captain candidates is now available. Please answer the survey to help us understand voter preferences.", audience: "all", createdAt: new Date(Date.now() - 86400000).toISOString() }
+        ];
+        localStorage.setItem('pollitiks_announcements', JSON.stringify(announcements));
+    }
+
+    function collectFeedback() {
+        let allFeedback = [];
+        polls.forEach(poll => {
+            if (poll.responses) {
+                poll.responses.forEach(r => {
+                    if (r.comment && r.comment.trim()) {
+                        const respondent = users.find(u => u.id === r.respondentId);
+                        const reply = replies.find(rep => rep.feedbackId === `${poll.id}_${r.respondentId}`);
+                        allFeedback.push({
+                            id: `${poll.id}_${r.respondentId}`,
+                            pollTitle: poll.title,
+                            respondentName: respondent ? respondent.fullname : `Voter ${r.respondentId}`,
+                            choice: r.choice,
+                            comment: r.comment,
+                            date: r.votedAt || new Date().toISOString(),
+                            reply: reply?.reply,
+                            replyDate: reply?.replyDate
+                        });
+                    }
+                });
+            }
+        });
+        allFeedback.sort((a, b) => new Date(b.date) - new Date(a.date));
+        return allFeedback;
+    }
+
+    function renderAnnouncements() {
+        const container = document.getElementById("announcementsList");
+        if (announcements.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-bell-slash"></i><p>No announcements yet.</p></div>`;
+            return;
+        }
+        const sortedAnnouncements = [...announcements].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        container.innerHTML = sortedAnnouncements.map(ann => `
+            <div class="announcement-card">
+                <div class="card-header" style="margin-bottom:0;">
+                    <div>
+                        <span class="announcement-title">${ann.title}</span>
+                        <div class="announcement-date"><i class="far fa-calendar-alt"></i> ${new Date(ann.createdAt).toLocaleString()}</div>
+                    </div>
+                    <div>
+                        <button class="btn-sm btn-outline" onclick="editAnnouncement('${ann.id}')"><i class="fas fa-edit"></i> Edit</button>
+                        <button class="btn-sm btn-danger" onclick="deleteAnnouncement('${ann.id}')"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                </div>
+                <div class="announcement-content">${ann.content}</div>
+                <div style="margin-top: 8px;"><span class="badge" style="background:#e9ecef; padding:2px 8px; border-radius:12px; font-size:11px;">Target: ${ann.audience === 'all' ? 'All Puroks' : ann.audience}</span></div>
+            </div>
+        `).join('');
+    }
+
+    function renderFeedback() {
+        const allFeedback = collectFeedback();
+        const container = document.getElementById("feedbackList");
+        if (allFeedback.length === 0) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-comment-slash"></i><p>No feedback yet.</p></div>`;
+            return;
+        }
+        container.innerHTML = allFeedback.map(fb => `
+            <div class="feedback-card">
+                <div class="feedback-header">
+                    <div>
+                        <span class="feedback-user"><i class="fas fa-user-circle"></i> ${fb.respondentName}</span>
+                        <span class="feedback-poll">📋 ${fb.pollTitle}</span>
+                        <span class="feedback-choice">🗳️ ${fb.choice}</span>
+                    </div>
+                    <small>${new Date(fb.date).toLocaleDateString()}</small>
+                </div>
+                <div class="feedback-message"><i class="fas fa-quote-left"></i> "${fb.comment}"</div>
+                ${fb.reply ? `
+                    <div class="reply-display"><i class="fas fa-reply-all"></i> <strong>Your Reply:</strong> ${fb.reply}</div>
+                ` : `
+                    <div class="reply-section">
+                        <textarea id="reply-${fb.id}" class="reply-input" rows="2" placeholder="Write your reply..."></textarea>
+                        <button class="btn-sm" onclick="submitReply('${fb.id}')">Send Reply</button>
+                    </div>
+                `}
+            </div>
+        `).join('');
+    }
+
+    window.submitReply = (feedbackId) => {
+        const replyText = document.getElementById(`reply-${feedbackId}`).value.trim();
+        if (!replyText) return alert("Please enter a reply.");
+        const existing = replies.findIndex(r => r.feedbackId === feedbackId);
+        const newReply = { feedbackId, reply: replyText, replyDate: new Date().toISOString() };
+        if (existing !== -1) replies[existing] = newReply;
+        else replies.push(newReply);
+        localStorage.setItem('pollitiks_replies', JSON.stringify(replies));
+        renderFeedback();
+        alert("Reply sent!");
+    };
+
+    window.editAnnouncement = (id) => {
+        const ann = announcements.find(a => a.id === id);
+        if (ann) {
+            document.getElementById("modalTitle").innerText = "Edit Announcement";
+            document.getElementById("announceTitle").value = ann.title;
+            document.getElementById("announceContent").value = ann.content;
+            document.getElementById("announceAudience").value = ann.audience;
+            document.getElementById("saveAnnouncementBtn").dataset.editId = id;
+            document.getElementById("announcementModal").classList.add("active");
+        }
+    };
+
+    window.deleteAnnouncement = (id) => {
+        if (confirm("Delete this announcement?")) {
+            announcements = announcements.filter(a => a.id !== id);
+            localStorage.setItem('pollitiks_announcements', JSON.stringify(announcements));
+            renderAnnouncements();
+        }
+    };
+
+    function saveAnnouncement() {
+        const title = document.getElementById("announceTitle").value.trim();
+        const content = document.getElementById("announceContent").value.trim();
+        const audience = document.getElementById("announceAudience").value;
+        const editId = document.getElementById("saveAnnouncementBtn").dataset.editId;
+        if (!title || !content) return alert("Fill all fields.");
+        if (editId) {
+            const index = announcements.findIndex(a => a.id === editId);
+            if (index !== -1) announcements[index] = { ...announcements[index], title, content, audience, updatedAt: new Date().toISOString() };
+            delete document.getElementById("saveAnnouncementBtn").dataset.editId;
+        } else {
+            announcements.push({ id: "ann" + Date.now(), title, content, audience, createdAt: new Date().toISOString() });
+        }
+        localStorage.setItem('pollitiks_announcements', JSON.stringify(announcements));
+        document.getElementById("announcementModal").classList.remove("active");
+        document.getElementById("announceTitle").value = "";
+        document.getElementById("announceContent").value = "";
+        document.getElementById("modalTitle").innerText = "Create Announcement";
+        renderAnnouncements();
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const tab = btn.dataset.tab;
+            document.getElementById("announcementsTab").style.display = tab === "announcements" ? "block" : "none";
+            document.getElementById("feedbackTab").style.display = tab === "feedback" ? "block" : "none";
+            if (tab === "feedback") renderFeedback();
+        };
+    });
+
+    document.getElementById("createAnnouncementBtn").onclick = () => {
+        document.getElementById("modalTitle").innerText = "Create Announcement";
+        document.getElementById("announceTitle").value = "";
+        document.getElementById("announceContent").value = "";
+        document.getElementById("announceAudience").value = "all";
+        delete document.getElementById("saveAnnouncementBtn").dataset.editId;
+        document.getElementById("announcementModal").classList.add("active");
+    };
+    document.getElementById("saveAnnouncementBtn").onclick = saveAnnouncement;
+    document.getElementById("closeModalBtn").onclick = () => document.getElementById("announcementModal").classList.remove("active");
+    document.getElementById("logoutBtn").onclick = () => window.location.href = "index.html";
+
+    renderAnnouncements();
+    renderFeedback();
+</script>
+</body>
+</html>

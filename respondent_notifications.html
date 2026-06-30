@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Pollitiks · Notifications</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #eef5f2;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 280px;
+            background: #0a2f28;
+            color: white;
+            height: 100vh;
+            position: relative;
+            flex-shrink: 0;
+            padding: 2rem 1.2rem;
+            overflow-y: auto;
+            z-index: 10;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Logo Container at Top of Sidebar */
+        .sidebar-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .sidebar-logo img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #f5b042;
+            background: white;
+            padding: 5px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .sidebar h2 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #F9E79F, #F7DC6F);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            justify-content: center;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #cbe9e2;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .nav-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #1f6e5c;
+            color: white;
+        }
+
+        /* MAIN CONTENT */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            height: 100vh;
+            position: relative;
+            z-index: 10;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            color: #1f4e42;
+        }
+
+        .logout-btn {
+            background: #d9534f;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* WELCOME HEADER */
+        .welcome-header {
+            background: linear-gradient(135deg, #1f6e5c, #0f4e3f);
+            border-radius: 1.5rem;
+            padding: 1rem 2rem;
+            margin-bottom: 2rem;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .welcome-text h3 {
+            font-size: 1.2rem;
+        }
+
+        .datetime {
+            text-align: right;
+            background: rgba(255,255,255,0.15);
+            padding: 0.5rem 1.2rem;
+            border-radius: 1rem;
+        }
+
+        .datetime .time {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .datetime .date {
+            font-size: 0.75rem;
+            opacity: 0.9;
+        }
+
+        /* STATS BADGE */
+        .stats-badge {
+            background: white;
+            border-radius: 1rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stats-badge i {
+            font-size: 1.5rem;
+            color: #1f6e5c;
+        }
+
+        .stats-badge span {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f4e42;
+        }
+
+        /* NOTIFICATION CARDS */
+        .notification-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notification-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .notification-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #f5b042;
+        }
+
+        .notification-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .notification-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #1f4e42;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .notification-title i {
+            color: #f5b042;
+            font-size: 1.2rem;
+        }
+
+        .notification-date {
+            font-size: 0.75rem;
+            color: #8ba89e;
+            background: #eef5f2;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .notification-content {
+            color: #2c3e3a;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+            padding-left: 0.5rem;
+            border-left: 2px solid #e0ece7;
+        }
+
+        .notification-footer {
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px solid #e0ece7;
+            padding-top: 0.8rem;
+            margin-top: 0.5rem;
+        }
+
+        .target-badge {
+            background: #e9ecef;
+            color: #6c8b82;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #8ba89e;
+            background: white;
+            border-radius: 1.5rem;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        /* FILTER SECTION */
+        .filter-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group select {
+            padding: 8px 16px;
+            border-radius: 2rem;
+            border: 1px solid #cbdcd6;
+            background: white;
+            cursor: pointer;
+        }
+
+        .btn-filter {
+            background: #1f6e5c;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 2rem;
+            cursor: pointer;
+        }
+
+        .btn-filter:hover {
+            background: #0f4e3f;
+        }
+
+        @media (max-width: 800px) {
+            .sidebar { width: 80px; padding: 1rem 0.5rem; }
+            .sidebar span { display: none; }
+            .nav-item { justify-content: center; }
+            .sidebar-logo img { width: 60px; height: 60px; }
+            .sidebar h2 { font-size: 1.2rem; }
+            .welcome-header { flex-direction: column; text-align: center; }
+            .datetime { text-align: center; }
+            .filter-card { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <!-- Logo at Top of Sidebar -->
+    <div class="sidebar-logo">
+        <img src="image/logo.jfif" alt="Barangay Banca-Banca Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=Logo';">
+    </div>
+    <h2><i class="fas fa-poll"></i><span> Pollitiks</span></h2>
+    <a href="respondent_dashboard.html" class="nav-item"><i class="fas fa-home"></i><span> Dashboard</span></a>
+    <a href="poll_history.html" class="nav-item"><i class="fas fa-history"></i><span> Poll History</span></a>
+    <a href="respondent_results.html" class="nav-item"><i class="fas fa-chart-line"></i><span> View Results</span></a>
+    <a href="respondent_notifications.html" class="nav-item active"><i class="fas fa-bell"></i><span> Notifications</span></a>
+    <a href="respondent_account.html" class="nav-item"><i class="fas fa-user-circle"></i><span> My Account</span></a>
+    <a href="respondent_settings.html" class="nav-item"><i class="fas fa-cog"></i><span> Settings</span></a>
+</div>
+
+<div class="main-content">
+    <div class="page-header">
+        <h1><i class="fas fa-bell"></i> Notifications & Announcements</h1>
+        <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+
+    <!-- Welcome Header -->
+    <div class="welcome-header">
+        <div class="welcome-text">
+            <h3><i class="fas fa-bell"></i> Stay updated with barangay announcements!</h3>
+        </div>
+        <div class="datetime">
+            <div class="time" id="currentTime">--:--:--</div>
+            <div class="date" id="currentDate">--/--/----</div>
+        </div>
+    </div>
+
+    <!-- Stats Badge -->
+    <div class="stats-badge">
+        <i class="fas fa-envelope-open-text"></i>
+        <span id="announcementCount">0</span> Announcements
+    </div>
+
+    <!-- Filter Section -->
+    <div class="filter-card">
+        <div class="filter-group">
+            <i class="fas fa-filter" style="color:#1f6e5c;"></i>
+            <select id="filterAudience">
+                <option value="all">All Announcements</option>
+                <option value="Purok 1">Purok 1 Only</option>
+                <option value="Purok 2">Purok 2 Only</option>
+                <option value="Purok 3">Purok 3 Only</option>
+                <option value="Purok 4">Purok 4 Only</option>
+            </select>
+            <button class="btn-filter" id="applyFilterBtn"><i class="fas fa-search"></i> Apply Filter</button>
+            <button class="btn-filter" id="resetFilterBtn" style="background:#6c757d;"><i class="fas fa-undo"></i> Reset</button>
+        </div>
+    </div>
+
+    <!-- Announcements Container -->
+    <div id="announcementsContainer"></div>
+</div>
+
+<script>
+    // Get current logged-in user
+    let currentUser = JSON.parse(localStorage.getItem('pollitiks_current_user'));
+    if (!currentUser) {
+        window.location.href = "index.html";
+    }
+
+    // Load data
+    let announcements = JSON.parse(localStorage.getItem('pollitiks_announcements')) || [];
+    let users = JSON.parse(localStorage.getItem('pollitiks_users')) || [];
+
+    // Get respondent details
+    let respondent = users.find(u => u.id === currentUser.id);
+    if (!respondent) {
+        respondent = currentUser;
+    }
+
+    // Update current time and date
+    function updateDateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-PH', { 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit',
+            hour12: true 
+        });
+        const dateString = now.toLocaleDateString('en-PH', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        document.getElementById("currentTime").innerHTML = timeString;
+        document.getElementById("currentDate").innerHTML = dateString;
+    }
+    
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    // Filter announcements based on respondent's purok
+    function filterAnnouncementsByPurok(announcements, filterType) {
+        if (filterType === 'all') {
+            return announcements;
+        }
+        
+        return announcements.filter(ann => 
+            ann.audience === 'all' || ann.audience === filterType
+        );
+    }
+
+    // Render announcements
+    function renderAnnouncements(filterType = 'all') {
+        const container = document.getElementById("announcementsContainer");
+        
+        const sortedAnnouncements = [...announcements].sort((a, b) => 
+            new Date(b.createdAt) - new Date(a.createdAt)
+        );
+        
+        let filteredAnnouncements = sortedAnnouncements;
+        
+        if (filterType !== 'all') {
+            filteredAnnouncements = filterAnnouncementsByPurok(sortedAnnouncements, filterType);
+        }
+        
+        document.getElementById("announcementCount").innerHTML = filteredAnnouncements.length;
+        
+        if (filteredAnnouncements.length === 0) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <i class="fas fa-bell-slash"></i>
+                    <h3>No Announcements</h3>
+                    <p>There are no announcements for ${filterType === 'all' ? 'your purok' : filterType} at the moment.</p>
+                    <p style="font-size: 0.85rem; margin-top: 0.5rem;">Check back later for updates from the Barangay Captain!</p>
+                </div>
+            `;
+            return;
+        }
+        
+        container.innerHTML = filteredAnnouncements.map(ann => {
+            const isTargeted = ann.audience !== 'all';
+            const targetText = isTargeted ? `Target: ${ann.audience}` : 'For all Puroks';
+            
+            return `
+                <div class="notification-card">
+                    <div class="notification-header">
+                        <div class="notification-title">
+                            <i class="fas fa-bullhorn"></i>
+                            ${ann.title}
+                        </div>
+                        <div class="notification-date">
+                            <i class="far fa-calendar-alt"></i> ${new Date(ann.createdAt).toLocaleString()}
+                        </div>
+                    </div>
+                    <div class="notification-content">
+                        ${ann.content}
+                    </div>
+                    <div class="notification-footer">
+                        <span class="target-badge">
+                            <i class="fas ${isTargeted ? 'fa-map-pin' : 'fa-globe'}"></i>
+                            ${targetText}
+                        </span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Apply filter based on selected value
+    function applyFilter() {
+        const filterValue = document.getElementById("filterAudience").value;
+        renderAnnouncements(filterValue);
+    }
+
+    // Reset filter to show all announcements
+    function resetFilter() {
+        document.getElementById("filterAudience").value = "all";
+        renderAnnouncements("all");
+    }
+
+    // Initialize with default announcements if empty
+    if (announcements.length === 0) {
+        announcements = [
+            {
+                id: "ann1",
+                title: "📢 Welcome to Pollitiks!",
+                content: "Welcome to the Barangay Banca-Banca Polling System. Your voice matters! Make sure to participate in active polls to help shape our community's future.",
+                audience: "all",
+                createdAt: new Date().toISOString(),
+                createdBy: "Admin"
+            },
+            {
+                id: "ann2",
+                title: "🗳️ Barangay Election Reminder",
+                content: "The Barangay Election will be held on May 15, 2026. Please prepare your voter IDs and come to the Barangay Hall to cast your votes. Voting hours are from 7:00 AM to 5:00 PM.",
+                audience: "all",
+                createdAt: new Date(Date.now() - 86400000).toISOString(),
+                createdBy: "Admin"
+            },
+            {
+                id: "ann3",
+                title: "💧 Water Service Advisory",
+                content: "Water service will be temporarily interrupted on April 10, 2026 from 8:00 AM to 12:00 PM for maintenance. Please store enough water for your needs.",
+                audience: "Purok 1",
+                createdAt: new Date(Date.now() - 172800000).toISOString(),
+                createdBy: "Admin"
+            },
+            {
+                id: "ann4",
+                title: "🏥 Free Medical Mission",
+                content: "A free medical mission will be held at the Barangay Hall on April 5, 2026. Services include: blood pressure check, blood sugar test, and free medicine distribution. See you there!",
+                audience: "all",
+                createdAt: new Date(Date.now() - 259200000).toISOString(),
+                createdBy: "Admin"
+            }
+        ];
+        localStorage.setItem('pollitiks_announcements', JSON.stringify(announcements));
+    }
+
+    // Event Listeners
+    document.getElementById("applyFilterBtn").onclick = function(e) {
+        e.preventDefault();
+        applyFilter();
+    };
+    document.getElementById("resetFilterBtn").onclick = function(e) {
+        e.preventDefault();
+        resetFilter();
+    };
+    
+    // Logout
+    document.getElementById("logoutBtn").onclick = function(e) {
+        e.preventDefault();
+        localStorage.removeItem('pollitiks_current_user');
+        window.location.href = "index.html";
+    };
+    
+    // Initialize
+    renderAnnouncements("all");
+</script>
+</body>
+</html>
