@@ -6,15 +6,8 @@
     <title>Pollitiks · Electoral Heatmap</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
 
         body {
             background: #eef5f2;
@@ -23,13 +16,11 @@
             overflow: hidden;
         }
 
-        /* SIDEBAR */
         .sidebar {
             width: 280px;
             background: #0a2f28;
             color: white;
             height: 100vh;
-            position: relative;
             flex-shrink: 0;
             padding: 2rem 1.2rem;
             overflow-y: auto;
@@ -39,7 +30,6 @@
             flex-direction: column;
         }
 
-        /* Logo Container at Top of Sidebar */
         .sidebar-logo {
             text-align: center;
             margin-bottom: 2rem;
@@ -48,221 +38,237 @@
         }
 
         .sidebar-logo img {
-            width: 100px;
-            height: 100px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 3px solid #f5b042;
-            background: white;
-            padding: 5px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            width: 100px; height: 100px;
+            border-radius: 50%; object-fit: cover;
+            border: 3px solid #f5b042; background: white; padding: 5px;
         }
 
         .sidebar h2 {
-            font-size: 1.8rem;
-            font-weight: 800;
+            font-size: 1.8rem; font-weight: 800;
             background: linear-gradient(135deg, #F9E79F, #F7DC6F);
-            -webkit-background-clip: text;
-            background-clip: text;
-            color: transparent;
+            -webkit-background-clip: text; background-clip: text; color: transparent;
             margin-bottom: 2rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            text-align: center;
-            justify-content: center;
+            display: flex; align-items: center; gap: 8px; justify-content: center;
         }
 
         .nav-item {
-            padding: 12px 16px;
-            margin: 8px 0;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            transition: 0.2s;
-            font-weight: 500;
-            color: #cbe9e2;
-            text-decoration: none;
-            cursor: pointer;
+            padding: 12px 16px; margin: 8px 0; border-radius: 16px;
+            display: flex; align-items: center; gap: 14px;
+            font-weight: 500; color: #cbe9e2; text-decoration: none;
         }
 
-        .nav-item i {
-            width: 24px;
-            font-size: 1.2rem;
-        }
+        .nav-item i { width: 24px; font-size: 1.2rem; }
+        .nav-item:hover, .nav-item.active { background: #1f6e5c; color: white; }
 
-        .nav-item:hover, .nav-item.active {
-            background: #1f6e5c;
-            color: white;
-        }
-
-        /* MAIN CONTENT */
         .main-content {
-            flex: 1;
-            padding: 2rem;
-            overflow-y: auto;
-            height: 100vh;
-            position: relative;
-            z-index: 10;
+            flex: 1; padding: 2rem; overflow-y: auto; height: 100vh;
         }
 
         .page-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 2rem;
-            flex-wrap: wrap;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;
         }
 
-        .page-header h1 {
-            font-size: 1.8rem;
-            color: #1f4e42;
-        }
+        .page-header h1 { font-size: 1.6rem; color: #1f4e42; }
 
         .logout-btn {
-            background: #d9534f;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 40px;
-            color: white;
-            font-weight: 600;
-            cursor: pointer;
+            background: #d9534f; border: none; padding: 8px 20px;
+            border-radius: 40px; color: white; font-weight: 600; cursor: pointer;
         }
 
         .info-panel {
-            background: white;
-            border-radius: 1rem;
-            padding: 0.8rem 1.2rem;
-            margin-bottom: 1rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            font-size: 0.85rem;
-            color: #2c5a4d;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            background: white; border-radius: 0.75rem;
+            padding: 0.85rem 1.25rem; margin-bottom: 1rem;
+            display: flex; flex-wrap: wrap; gap: 1.25rem;
+            font-size: 0.85rem; color: #2c5a4d;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border: 1px solid #e8efeb;
         }
 
         .selector-card {
-            background: white;
-            border-radius: 1.5rem;
-            padding: 1.5rem;
-            margin-bottom: 1.5rem;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 1rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            background: white; border-radius: 1rem; padding: 1.25rem;
+            margin-bottom: 1.25rem;
+            display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06); border: 1px solid #e8efeb;
         }
 
-        .poll-select-group {
-            flex: 2;
-            min-width: 250px;
-        }
-
-        .poll-select-group label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: #1f4e42;
-        }
-
+        .poll-select-group { flex: 2; min-width: 250px; }
+        .poll-select-group label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #1f4e42; }
         .poll-select-group select {
-            width: 100%;
-            padding: 0.8rem 1rem;
-            border-radius: 1rem;
-            border: 1px solid #cbdcd6;
-            font-size: 1rem;
-            background: white;
-            cursor: pointer;
+            width: 100%; padding: 0.75rem 1rem; border-radius: 0.625rem;
+            border: 1px solid #cbdcd6; font-size: 0.95rem; background: white;
         }
 
         .legend-info {
-            display: flex;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-            background: #f8f9fa;
-            padding: 0.8rem 1.5rem;
-            border-radius: 2rem;
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            background: #f8faf9; padding: 0.65rem 1.25rem;
+            border-radius: 0.625rem; border: 1px solid #e8efeb;
+            font-size: 0.85rem;
         }
 
         .legend-color {
-            display: inline-block;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            margin-right: 6px;
-            vertical-align: middle;
+            display: inline-block; width: 12px; height: 12px;
+            border-radius: 50%; margin-right: 5px; vertical-align: middle;
+            border: 1px solid rgba(0,0,0,0.1);
         }
 
-        .map-container {
-            background: #2c5a4d;
-            border-radius: 2rem;
-            padding: 1.5rem;
+        .map-wrapper {
+            background: #1a3d34;
+            border-radius: 1rem;
+            padding: 0.75rem;
             margin-bottom: 1.5rem;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.12);
         }
 
-        #map {
-            height: 550px;
+        .map-frame-container {
+            position: relative;
             width: 100%;
-            border-radius: 1.5rem;
-            background: #e8f0ec;
-            z-index: 1;
+            height: 520px;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            background: #c8d9d0;
+        }
+
+        .real-map-iframe {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            border: 0;
+            pointer-events: none;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .map-overlay svg {
+            width: 100%; height: 100%;
+        }
+
+        .vote-marker {
+            position: absolute;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            cursor: pointer;
+            z-index: 3;
+            transition: transform 0.15s;
+        }
+
+        .vote-marker:hover {
+            transform: translate(-50%, -50%) scale(1.35);
+            z-index: 10;
+        }
+
+        .marker-tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            color: #1f4e42;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.15s;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .vote-marker:hover .marker-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .landmark-pin {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            font-size: 1.4rem;
+            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));
+            pointer-events: auto;
+            cursor: default;
+            z-index: 4;
+        }
+
+        .map-controls {
+            position: absolute;
+            top: 12px; right: 12px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .map-controls a {
+            background: white;
+            color: #1f4e42;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            pointer-events: auto;
+        }
+
+        .map-controls a:hover { background: #eef5f2; }
+
+        .map-attribution {
+            position: absolute;
+            bottom: 8px; left: 8px;
+            background: rgba(255,255,255,0.9);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.65rem;
+            color: #666;
+            z-index: 5;
         }
 
         .summary-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 1.5rem;
-            margin-top: 1.5rem;
+            gap: 1.25rem;
         }
 
         .purok-card {
-            background: white;
-            border-radius: 1.5rem;
-            padding: 1.2rem;
+            background: white; border-radius: 1rem; padding: 1.2rem;
             border-left: 4px solid #1f6e5c;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border: 1px solid #e8efeb;
+            border-left: 4px solid #1f6e5c;
         }
 
         .purok-card h4 {
-            margin-bottom: 0.8rem;
-            color: #1f4e42;
-            display: flex;
-            justify-content: space-between;
+            margin-bottom: 0.8rem; color: #1f4e42;
+            display: flex; justify-content: space-between; font-size: 0.95rem;
         }
 
         .candidate-row {
-            display: flex;
-            justify-content: space-between;
-            margin: 0.5rem 0;
-            font-size: 0.85rem;
-            padding: 4px 0;
-            border-bottom: 1px solid #f0f0f0;
-        }
-
-        .candidate-row:last-child {
-            border-bottom: none;
+            display: flex; justify-content: space-between;
+            margin: 0.4rem 0; font-size: 0.82rem;
+            padding: 4px 0; border-bottom: 1px solid #f0f0f0;
         }
 
         .total-row {
-            margin-top: 8px;
-            padding-top: 8px;
-            border-top: 2px solid #e0ece7;
-            font-weight: 700;
-            display: flex;
-            justify-content: space-between;
+            margin-top: 8px; padding-top: 8px;
+            border-top: 2px solid #e0ece7; font-weight: 700;
+            display: flex; justify-content: space-between; font-size: 0.85rem;
         }
 
         .purok-badge {
-            background: #1f6e5c;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-size: 0.7rem;
+            background: #1f6e5c; color: white;
+            padding: 2px 8px; border-radius: 20px; font-size: 0.7rem;
         }
 
         @media (max-width: 800px) {
@@ -270,14 +276,12 @@
             .sidebar span { display: none; }
             .nav-item { justify-content: center; }
             .sidebar-logo img { width: 60px; height: 60px; }
-            .sidebar h2 { font-size: 1.2rem; }
-            #map { height: 400px; }
+            .map-frame-container { height: 380px; }
         }
     </style>
 </head>
 <body>
 <div class="sidebar">
-    <!-- Logo at Top of Sidebar -->
     <div class="sidebar-logo">
         <img src="image/logo.jfif" alt="Barangay Banca-Banca Logo" onerror="this.onerror=null; this.src='https://via.placeholder.com/100?text=Logo';">
     </div>
@@ -292,16 +296,16 @@
 
 <div class="main-content">
     <div class="page-header">
-        <h1><i class="fas fa-map-marked-alt"></i> Electoral Heatmap · Barangay Banca-Banca, San Rafael, Bulacan</h1>
+        <h1><i class="fas fa-map-marked-alt"></i> Electoral Heatmap · Barangay Banca-Banca</h1>
         <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
     </div>
 
     <div class="info-panel">
-        <div><i class="fas fa-map-marker-alt"></i> <strong>Coordinates:</strong> 15.0224° N, 120.9188° E</div>
-        <div><i class="fas fa-draw-polygon"></i> <strong>Land Area:</strong> 152.43 sq. km</div>
+        <div><i class="fas fa-map-marker-alt"></i> <strong>Location:</strong> Banca-Banca, San Rafael, Bulacan</div>
+        <div><i class="fas fa-crosshairs"></i> <strong>Coords:</strong> 15.0224° N, 120.9188° E</div>
         <div><i class="fas fa-hashtag"></i> <strong>PSGC:</strong> 031422002</div>
-        <div><i class="fas fa-users"></i> <strong>Total Registered:</strong> <span id="totalRespondentsCount">0</span></div>
-        <div><i class="fas fa-chart-line"></i> <strong>Total Votes:</strong> <span id="totalVotesCount">0</span></div>
+        <div><i class="fas fa-users"></i> <strong>Registered:</strong> <span id="totalRespondentsCount">0</span></div>
+        <div><i class="fas fa-chart-line"></i> <strong>Votes:</strong> <span id="totalVotesCount">0</span></div>
     </div>
 
     <div class="selector-card">
@@ -310,311 +314,235 @@
             <select id="pollSelect"></select>
         </div>
         <div class="legend-info" id="legendContainer">
-            <span>📌 Select a poll to view voter distribution</span>
+            <span>Select a poll to view distribution on map</span>
         </div>
     </div>
 
-    <div class="map-container">
-        <div id="map"></div>
+    <div class="map-wrapper">
+        <div class="map-frame-container" id="mapFrame">
+            <!-- Real Google Maps satellite/road view (no Leaflet) -->
+            <iframe
+                class="real-map-iframe"
+                id="googleMapFrame"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=Barangay+Banca-Banca,+San+Rafael,+Bulacan&z=15&hl=en&output=embed&t=k"
+                allowfullscreen>
+            </iframe>
+            <svg class="map-overlay" id="purokOverlay" viewBox="0 0 1000 520" preserveAspectRatio="none"></svg>
+            <div id="markersLayer"></div>
+            <div id="landmarksLayer"></div>
+            <div class="map-controls">
+                <a href="https://www.google.com/maps/search/?api=1&query=15.0224,120.9188" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt"></i> Open in Google Maps
+                </a>
+                <a href="https://www.google.com/maps/@15.0224,120.9188,16z/data=!5m1!1e1" target="_blank" rel="noopener">
+                    <i class="fas fa-street-view"></i> Street View
+                </a>
+            </div>
+            <div class="map-attribution">Map data © Google · Vote markers overlaid by Pollitiks</div>
+        </div>
     </div>
 
     <div class="summary-grid" id="summaryGrid"></div>
 </div>
 
 <script>
-    // Load polls and users from localStorage
     let polls = JSON.parse(localStorage.getItem('pollitiks_polls')) || [];
     let users = JSON.parse(localStorage.getItem('pollitiks_users')) || [];
+    let currentPoll;
+    let posCache = {};
 
-    // Get only respondents (exclude admin)
+    const MAP_CENTER = { lat: 15.0224, lng: 120.9188 };
+    const MAP_ZOOM = 15;
+    const MAP_WIDTH = 1000;
+    const MAP_HEIGHT = 520;
+
+    const purokOrder = ["Purok 1", "Purok 2", "Purok 3", "Purok 4"];
+    const purokBounds = {
+        "Purok 1": { bounds: [[15.0195,120.9150],[15.0245,120.9210]], center: [15.0220,120.9180], color: "rgba(196,69,54,0.25)", border: "#c44536", description: "Riverside Area" },
+        "Purok 2": { bounds: [[15.0220,120.9175],[15.0270,120.9235]], center: [15.0245,120.9205], color: "rgba(44,140,94,0.25)", border: "#2c8c5e", description: "Central District" },
+        "Purok 3": { bounds: [[15.0165,120.9130],[15.0215,120.9190]], center: [15.0190,120.9160], color: "rgba(44,110,140,0.25)", border: "#2c6e8c", description: "Silangan Zone" },
+        "Purok 4": { bounds: [[15.0240,120.9220],[15.0290,120.9280]], center: [15.0265,120.9250], color: "rgba(184,154,44,0.25)", border: "#b89a2c", description: "Kanluran District" }
+    };
+
+    const landmarks = [
+        { name: "Banca-Banca Barangay Hall", lat: 15.0228, lng: 120.9192, icon: "🏛️" },
+        { name: "Aliana Purified Water Station", lat: 15.0245, lng: 120.9215, icon: "💧" },
+        { name: "United Pentecostal Church", lat: 15.0205, lng: 120.9172, icon: "⛪" }
+    ];
+
     function getRespondents() {
         return users.filter(u => u.role === 'respondent');
     }
 
-    // Update total counts
     function updateTotalCounts() {
-        const totalRespondents = getRespondents().length;
-        const totalVotes = polls.reduce((sum, poll) => sum + (poll.responses?.length || 0), 0);
-        document.getElementById("totalRespondentsCount").innerHTML = totalRespondents;
-        document.getElementById("totalVotesCount").innerHTML = totalVotes;
+        document.getElementById("totalRespondentsCount").textContent = getRespondents().length;
+        document.getElementById("totalVotesCount").textContent = polls.reduce((s, p) => s + (p.responses?.length || 0), 0);
     }
 
-    if (polls.length === 0) {
-        polls = [{ 
-            id: "p1", title: "Barangay Captain Election 2026", position: "kapitan", 
-            choices: ["Luis Manzano", "Angel Locsin"], 
-            choiceColors: ["#e63946", "#2a9d8f"], 
-            responses: [
-                { respondentId: 2, choice: "Luis Manzano", purok: "Purok 1", age: 42 },
-                { respondentId: 3, choice: "Angel Locsin", purok: "Purok 2", age: 55 },
-                { respondentId: 4, choice: "Luis Manzano", purok: "Purok 3", age: 27 },
-                { respondentId: 2, choice: "Luis Manzano", purok: "Purok 1", age: 38 },
-                { respondentId: 5, choice: "Angel Locsin", purok: "Purok 4", age: 45 },
-                { respondentId: 3, choice: "Luis Manzano", purok: "Purok 2", age: 29 }
-            ], 
-            createdAt: "2026-03-20", enableComments: true 
-        }];
-        localStorage.setItem('pollitiks_polls', JSON.stringify(polls));
-    }
-    
-    let map, markersLayer;
-    let currentPoll;
-    let posCache = {};
-    
-    // Barangay center coordinates
-    const barangayCenter = [15.0224, 120.9188];
-    
-    // Purok boundaries
-    const purokOrder = ["Purok 1", "Purok 2", "Purok 3", "Purok 4"];
-    const purokBounds = {
-        "Purok 1": { 
-            bounds: [[15.0195,120.9150],[15.0245,120.9210]], 
-            center: [15.0220,120.9180], 
-            color: "rgba(255,200,200,0.35)", 
-            border: "#c44536",
-            description: "Riverside Area"
-        },
-        "Purok 2": { 
-            bounds: [[15.0220,120.9175],[15.0270,120.9235]], 
-            center: [15.0245,120.9205], 
-            color: "rgba(200,255,210,0.35)", 
-            border: "#2c8c5e",
-            description: "Central District"
-        },
-        "Purok 3": { 
-            bounds: [[15.0165,120.9130],[15.0215,120.9190]], 
-            center: [15.0190,120.9160], 
-            color: "rgba(200,225,255,0.35)", 
-            border: "#2c6e8c",
-            description: "Silangan Zone"
-        },
-        "Purok 4": { 
-            bounds: [[15.0240,120.9220],[15.0290,120.9280]], 
-            center: [15.0265,120.9250], 
-            color: "rgba(255,250,200,0.35)", 
-            border: "#b89a2c",
-            description: "Kanluran District"
+    /* Web Mercator: lat/lng → pixel on overlay (matches Google Maps embed at same center/zoom) */
+    function latLngToPixel(lat, lng) {
+        const scale = 256 * Math.pow(2, MAP_ZOOM);
+        function project(la, ln) {
+            const x = (ln + 180) / 360 * scale;
+            const sinLat = Math.sin(la * Math.PI / 180);
+            const y = (0.5 - Math.log((1 + sinLat) / (1 - sinLat)) / (4 * Math.PI)) * scale;
+            return { x, y };
         }
-    };
-    
-    // Landmarks
-    const landmarks = [
-        { name: "Banca-Banca Barangay Hall", lat: 15.0228, lng: 120.9192, icon: "🏛️", description: "Barangay Administrative Center" },
-        { name: "Aliana Purified Water Station", lat: 15.0245, lng: 120.9215, icon: "💧", description: "Water Refilling Station" },
-        { name: "United Pentecostal Church", lat: 15.0205, lng: 120.9172, icon: "⛪", description: "United Pentecostal Church" }
-    ];
-    
-    // Roads
-    const roads = [
-        { coordinates: [[15.0195,120.9155],[15.0210,120.9170],[15.0225,120.9185],[15.0240,120.9200],[15.0255,120.9215]], color: "#8B5A2B", width: 4 },
-        { coordinates: [[15.0200,120.9160],[15.0215,120.9175],[15.0230,120.9190]], color: "#A67B45", width: 3 },
-        { coordinates: [[15.0225,120.9185],[15.0210,120.9200],[15.0195,120.9215]], color: "#A67B45", width: 3 }
-    ];
-    
-    function initMap() {
-        map = L.map('map').setView(barangayCenter, 14);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© OpenStreetMap contributors',
-            maxZoom: 19,
-            minZoom: 12
-        }).addTo(map);
-        markersLayer = L.layerGroup().addTo(map);
-        L.control.scale({ metric: true, imperial: false, position: 'bottomleft' }).addTo(map);
+        const center = project(MAP_CENTER.lat, MAP_CENTER.lng);
+        const point = project(lat, lng);
+        return {
+            x: (MAP_WIDTH / 2) + (point.x - center.x),
+            y: (MAP_HEIGHT / 2) + (point.y - center.y)
+        };
     }
-    
-    function drawPuroks() {
-        for (let purokName of purokOrder) {
-            const data = purokBounds[purokName];
-            if (data) {
-                const polygon = L.rectangle(data.bounds, {
-                    color: data.border,
-                    weight: 2.5,
-                    fillColor: data.color,
-                    fillOpacity: 0.4,
-                    dashArray: '4, 4'
-                }).bindTooltip(`${purokName}<br>${data.description}`, { sticky: true });
-                polygon.addTo(map);
-                
-                const labelDiv = L.divIcon({
-                    className: 'purok-label',
-                    html: `<div style="background: rgba(255,255,255,0.9); padding: 2px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; color: #1f4e42;">${purokName}</div>`,
-                    iconSize: [70, 22]
-                });
-                L.marker(data.center, { icon: labelDiv, interactive: false }).addTo(map);
-            }
-        }
+
+    function pctX(px) { return (px / MAP_WIDTH) * 100; }
+    function pctY(py) { return (py / MAP_HEIGHT) * 100; }
+
+    function drawPurokZones() {
+        const svg = document.getElementById('purokOverlay');
+        let paths = '';
+        purokOrder.forEach(name => {
+            const data = purokBounds[name];
+            if (!data) return;
+            const sw = latLngToPixel(data.bounds[0][0], data.bounds[0][1]);
+            const ne = latLngToPixel(data.bounds[1][0], data.bounds[1][1]);
+            const x = Math.min(sw.x, ne.x);
+            const y = Math.min(sw.y, ne.y);
+            const w = Math.abs(ne.x - sw.x);
+            const h = Math.abs(ne.y - sw.y);
+            paths += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${data.color}" stroke="${data.border}" stroke-width="2" stroke-dasharray="6,4" rx="4"/>`;
+            const label = latLngToPixel(data.center[0], data.center[1]);
+            paths += `<text x="${label.x}" y="${label.y}" text-anchor="middle" fill="#1f4e42" font-size="13" font-weight="700" font-family="Inter,sans-serif">${name}</text>`;
+        });
+        svg.innerHTML = paths;
     }
-    
+
     function drawLandmarks() {
-        landmarks.forEach(landmark => {
-            const iconDiv = L.divIcon({
-                html: `<div style="background: white; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; border: 2px solid #2c5a4d;">${landmark.icon}</div>`,
-                iconSize: [32, 32],
-                popupAnchor: [0, -16]
-            });
-            L.marker([landmark.lat, landmark.lng], { icon: iconDiv })
-                .bindPopup(`<strong>${landmark.icon} ${landmark.name}</strong><br>${landmark.description}`)
-                .addTo(map);
-        });
+        const layer = document.getElementById('landmarksLayer');
+        layer.innerHTML = landmarks.map(lm => {
+            const p = latLngToPixel(lm.lat, lm.lng);
+            return `<div class="landmark-pin" style="left:${pctX(p.x)}%;top:${pctY(p.y)}%;" title="${lm.name}">${lm.icon}</div>`;
+        }).join('');
     }
-    
-    function drawRoads() {
-        roads.forEach(road => {
-            L.polyline(road.coordinates, { color: road.color, weight: road.width, opacity: 0.7 }).addTo(map);
-        });
-    }
-    
+
     function getRandomPos(purokName) {
-        let b = purokBounds[purokName]?.bounds;
-        if (!b) return [15.0224, 120.9188];
-        return [b[0][0] + Math.random() * (b[1][0] - b[0][0]), 
-                b[0][1] + Math.random() * (b[1][1] - b[0][1])];
+        const b = purokBounds[purokName]?.bounds;
+        if (!b) return [MAP_CENTER.lat, MAP_CENTER.lng];
+        return [
+            b[0][0] + Math.random() * (b[1][0] - b[0][0]),
+            b[0][1] + Math.random() * (b[1][1] - b[0][1])
+        ];
     }
-    
+
     function getPositions(poll) {
         if (posCache[poll.id]) return posCache[poll.id];
-        let pos = {};
-        poll.responses.forEach(r => { 
-            pos[`${r.respondentId}_${r.choice}`] = r.lat && r.lng ? [r.lat, r.lng] : getRandomPos(r.purok); 
+        const pos = {};
+        (poll.responses || []).forEach(r => {
+            pos[`${r.respondentId}_${r.choice}`] = (r.lat && r.lng) ? [r.lat, r.lng] : getRandomPos(r.purok);
         });
-        posCache[poll.id] = pos; 
+        posCache[poll.id] = pos;
         return pos;
     }
-    
-    function renderMap() {
-        if (!currentPoll || !markersLayer) return;
-        markersLayer.clearLayers();
-        
-        let positions = getPositions(currentPoll);
-        let colors = {};
-        currentPoll.choices.forEach((c, i) => colors[c] = currentPoll.choiceColors[i]);
-        
-        currentPoll.responses.forEach(r => {
-            let pos = positions[`${r.respondentId}_${r.choice}`];
-            if (pos) {
-                L.circleMarker(pos, { 
-                    radius: 7, 
-                    fillColor: colors[r.choice], 
-                    color: "#fff", 
-                    weight: 2, 
-                    fillOpacity: 0.85
-                })
-                .bindPopup(`
-                    <div style="font-family:'Inter',sans-serif;">
-                        <strong>🗳️ ${r.choice}</strong><br>
-                        📍 ${r.purok}<br>
-                        👤 Age: ${r.age}<br>
-                        ${r.comment ? `<hr><i class="fas fa-comment"></i> "${r.comment.substring(0, 80)}"` : ''}
-                    </div>
-                `)
-                .on('mouseover', function(e){ this.openPopup(); this.setRadius(10); })
-                .on('mouseout', function(){ this.setRadius(7); })
-                .addTo(markersLayer);
-            }
+
+    function renderVoteMarkers() {
+        if (!currentPoll) return;
+        const layer = document.getElementById('markersLayer');
+        layer.innerHTML = '';
+        const positions = getPositions(currentPoll);
+        const colors = {};
+        currentPoll.choices.forEach((c, i) => {
+            colors[c] = currentPoll.choiceColors?.[i] || ['#e63946','#2a9d8f','#9b59b6','#3498db'][i % 4];
         });
-        
+
+        (currentPoll.responses || []).forEach(r => {
+            const coords = positions[`${r.respondentId}_${r.choice}`];
+            if (!coords) return;
+            const p = latLngToPixel(coords[0], coords[1]);
+            const el = document.createElement('div');
+            el.className = 'vote-marker';
+            el.style.left = pctX(p.x) + '%';
+            el.style.top = pctY(p.y) + '%';
+            el.style.background = colors[r.choice] || '#1f6e5c';
+            el.innerHTML = `
+                <div class="marker-tooltip">
+                    <strong>${r.choice}</strong><br>
+                    ${r.purok} · Age ${r.age}
+                    ${r.comment ? `<br><em>"${r.comment.substring(0, 60)}"</em>` : ''}
+                </div>`;
+            layer.appendChild(el);
+        });
         updateSummaries();
     }
-    
+
     function updateSummaries() {
         if (!currentPoll) return;
-        
-        let data = {};
-        purokOrder.forEach(p => { 
-            data[p] = { votes: 0, candidates: {} }; 
-            currentPoll.choices.forEach(c => data[p].candidates[c] = 0); 
+        const data = {};
+        purokOrder.forEach(p => {
+            data[p] = { votes: 0, candidates: {} };
+            currentPoll.choices.forEach(c => data[p].candidates[c] = 0);
         });
-        
-        currentPoll.responses.forEach(r => {
+        (currentPoll.responses || []).forEach(r => {
             if (data[r.purok]) {
                 data[r.purok].votes++;
-                data[r.purok].candidates[r.choice]++;
+                if (data[r.purok].candidates[r.choice] !== undefined) data[r.purok].candidates[r.choice]++;
             }
         });
-        
-        const totalVotes = currentPoll.responses.length;
-        
-        let html = purokOrder.map(p => {
-            const purokData = data[p];
-            const percentage = totalVotes > 0 ? ((purokData.votes / totalVotes) * 100).toFixed(1) : 0;
-            
+        const totalVotes = currentPoll.responses?.length || 0;
+
+        document.getElementById("summaryGrid").innerHTML = purokOrder.map(p => {
+            const pd = data[p];
+            const pct = totalVotes > 0 ? ((pd.votes / totalVotes) * 100).toFixed(1) : 0;
             return `
                 <div class="purok-card">
-                    <h4>
-                        <span><i class="fas fa-map-pin"></i> ${p}</span>
-                        <span class="purok-badge">${percentage}%</span>
-                    </h4>
+                    <h4><span><i class="fas fa-map-pin"></i> ${p}</span><span class="purok-badge">${pct}%</span></h4>
                     ${currentPoll.choices.map(c => `
                         <div class="candidate-row">
-                            <span>
-                                <span class="legend-color" style="background: ${currentPoll.choiceColors[currentPoll.choices.indexOf(c)]}; width: 10px; height: 10px; display: inline-block; border-radius: 50%;"></span>
-                                ${c}
-                            </span>
-                            <span><strong>${purokData.candidates[c]}</strong> votes</span>
-                        </div>
-                    `).join('')}
-                    <div class="total-row">
-                        <span>Total in ${p}</span>
-                        <span><strong>${purokData.votes}</strong> / ${totalVotes}</span>
-                    </div>
-                </div>
-            `;
+                            <span><span class="legend-color" style="background:${currentPoll.choiceColors?.[currentPoll.choices.indexOf(c)] || '#1f6e5c'}"></span>${c}</span>
+                            <span><strong>${pd.candidates[c]}</strong></span>
+                        </div>`).join('')}
+                    <div class="total-row"><span>Total</span><span><strong>${pd.votes}</strong> / ${totalVotes}</span></div>
+                </div>`;
         }).join('');
-        
-        document.getElementById("summaryGrid").innerHTML = html;
-        
-        const legendContainer = document.getElementById("legendContainer");
-        legendContainer.innerHTML = currentPoll.choices.map((c, i) => `
-            <div><span class="legend-color" style="background: ${currentPoll.choiceColors[i]};"></span> ${c}</div>
-        `).join('') + `<div><i class="fas fa-road"></i> Roads</div><div><i class="fas fa-building"></i> Landmarks</div>`;
+
+        document.getElementById("legendContainer").innerHTML =
+            currentPoll.choices.map((c, i) =>
+                `<span><span class="legend-color" style="background:${currentPoll.choiceColors?.[i] || '#1f6e5c'}"></span>${c}</span>`
+            ).join('') + `<span style="color:#6c8b82"><i class="fas fa-map"></i> Real Google Maps</span>`;
     }
-    
+
     function loadPoll(pollId) {
         currentPoll = polls.find(p => p.id === pollId);
-        if (currentPoll && map) { 
-            renderMap(); 
-        }
+        if (currentPoll) renderVoteMarkers();
     }
-    
+
     function populateSelect() {
         const select = document.getElementById("pollSelect");
-        if (!select) return;
-        
-        select.innerHTML = polls.map(p => `<option value="${p.id}">${p.title} (${p.position.toUpperCase()}) - ${p.responses?.length || 0} responses</option>`).join('');
-        
-        select.onchange = (e) => {
-            e.preventDefault();
-            loadPoll(select.value);
-        };
-        
-        if (polls.length) loadPoll(polls[0].id);
+        if (!polls.length) {
+            select.innerHTML = '<option value="">No polls available</option>';
+            return;
+        }
+        select.innerHTML = polls.map(p =>
+            `<option value="${p.id}">${p.title} (${p.position.toUpperCase()}) — ${p.responses?.length || 0} votes</option>`
+        ).join('');
+        select.onchange = () => loadPoll(select.value);
+        loadPoll(polls[0].id);
     }
-    
-    document.getElementById("logoutBtn").onclick = (e) => {
-        e.preventDefault();
-        window.location.href = "index.html";
-    };
-    
-    // Initialize everything
-    initMap();
-    setTimeout(() => { 
-        drawRoads();
-        drawPuroks();
+
+    document.getElementById("logoutBtn").onclick = () => window.location.href = "index.html";
+
+    drawPurokZones();
+    drawLandmarks();
+    populateSelect();
+    updateTotalCounts();
+
+    window.addEventListener('resize', () => {
+        drawPurokZones();
         drawLandmarks();
-        populateSelect();
-        updateTotalCounts();
-        
-        setTimeout(() => {
-            map.openPopup(`
-                <div style="text-align:center; font-family:'Inter'">
-                    <strong>🏛️ Barangay Banca-Banca</strong><br>
-                    San Rafael, Bulacan<br>
-                    <span style="font-size:11px;">📍 15.0224° N, 120.9188° E | Land Area: 152.43 km²</span><br>
-                    <span style="font-size:11px;">👥 Registered: ${getRespondents().length} | 🗳️ Total Votes: ${polls.reduce((sum, p) => sum + (p.responses?.length || 0), 0)}</span>
-                </div>
-            `, barangayCenter);
-        }, 800);
-    }, 500);
+        if (currentPoll) renderVoteMarkers();
+    });
 </script>
 </body>
 </html>
