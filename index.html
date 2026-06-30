@@ -46,6 +46,11 @@
         .barangay-logo {
             width: 120px;
             height: 120px;
+            max-width: 120px;
+            max-height: 120px;
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            display: block;
             border-radius: 50%;
             object-fit: cover;
             border: 4px solid #f5b042;
@@ -189,6 +194,11 @@
         .modal-logo {
             width: 70px;
             height: 70px;
+            max-width: 70px;
+            max-height: 70px;
+            aspect-ratio: 1 / 1;
+            flex-shrink: 0;
+            display: inline-block;
             border-radius: 50%;
             object-fit: cover;
             border: 3px solid #f5b042;
@@ -281,9 +291,9 @@
 
         @media (max-width: 650px) {
             .hero h1 { font-size: 2.5rem; }
-            .barangay-logo { width: 80px; height: 80px; }
+            .barangay-logo { width: 80px !important; height: 80px !important; max-width: 80px !important; max-height: 80px !important; }
             .logo-header { gap: 1rem; }
-            .modal-logo { width: 50px; height: 50px; }
+            .modal-logo { width: 50px !important; height: 50px !important; max-width: 50px !important; max-height: 50px !important; }
         }
     
         /* ===== ENHANCED RESPONSIVE STYLES (all devices) ===== */
@@ -294,7 +304,7 @@
             body { padding: 1rem; }
             .start-container { padding: 1.5rem 1rem; border-radius: 1.5rem; }
             .hero h1 { font-size: 2.1rem; }
-            .barangay-logo { width: 80px; height: 80px; }
+            .barangay-logo { width: 80px !important; height: 80px !important; max-width: 80px !important; max-height: 80px !important; }
             .card-action { width: 100%; max-width: 320px; }
         }
         @media (max-width: 420px) {
